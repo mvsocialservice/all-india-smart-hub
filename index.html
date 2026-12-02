@@ -23,6 +23,15 @@ header{position:sticky;top:0;z-index:20;background:#080411ed;backdrop-filter:blu
 footer{text-align:center;padding:30px 15px;color:#b3a2c9;font-size:12px;border-top:1px solid #49256b;margin-top:40px;background:linear-gradient(0deg,#170a2b,#080411)}
 .modal{display:none;position:fixed;inset:0;z-index:30;background:#000d;backdrop-filter:blur(8px);overflow:auto;padding:20px}.modal.show{display:flex;align-items:center;justify-content:center}.modalbox{width:min(540px,100%);background:linear-gradient(145deg,#211333,#10091e);border:1px solid #a34cff;border-radius:20px;padding:22px;position:relative;box-shadow:0 0 35px #8a16ff66}.modalbox h2{margin-top:0}.close{float:right;background:#39204e;color:#fff;border:1px solid #8550a8;border-radius:50%;width:34px;height:34px;font-size:20px}
 label{display:block;font-size:13px;color:#e7d5fa;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #60447a;background:#0d0915;color:#fff;font-size:15px}input:focus,select:focus,textarea:focus{outline:2px solid #a855f7}.qr{display:block;width:min(290px,100%);margin:15px auto;border-radius:12px;background:#f4d38b}.center{text-align:center}.hidden{display:none!important}.status{margin-top:12px;padding:12px;border-radius:10px;background:#211536;color:#e9d9f8;font-size:13px;line-height:1.5}.status.good{border:1px solid var(--good)}.status.bad{border:1px solid var(--bad)}.adminbox{max-width:650px;margin:18px auto}
+
+/* Reference-inspired desktop/mobile landing layout */
+.brand{display:flex;align-items:center;gap:10px;font-size:19px}.brand:before{content:"👑\A AI";white-space:pre;text-align:center;line-height:1.05;font-size:22px;padding-right:10px;border-right:1px solid #59318a}
+header{min-height:70px}.hero{display:grid;grid-template-columns: minmax(0, .92fr) minmax(360px,1.08fr);gap:22px;min-height:390px;padding:36px 1% 30px;align-items:center}.hero-copy{position:relative;z-index:2}.hero:before{right:0;top:10px;width:58%;height:340px}.hero:after{display:none}
+.hero-art{position:relative;min-height:300px;display:flex;align-items:center;justify-content:center;isolation:isolate}.hero-art:before{content:"";position:absolute;inset:12% 3%;border-radius:50%;background:radial-gradient(ellipse,#8d16ff65,transparent 68%);filter:blur(18px);z-index:-1}.orbit{position:absolute;width:110%;height:90px;border:3px solid #8c22ff;border-color:transparent transparent #9a24ff;bottom:15px;border-radius:50%;transform:rotate(-8deg);filter:drop-shadow(0 0 10px #9c22ff)}.laptop{position:relative;width:min(78%,440px);height:230px;transform:perspective(700px) rotateY(-10deg) rotateX(4deg);z-index:2}.laptop-screen{height:205px;border:7px solid #a9a8c9;border-bottom-width:12px;border-radius:15px;background:linear-gradient(145deg,#08091b,#180a34 60%,#3d0b79);box-shadow:0 0 25px #8e25ff,inset 0 0 35px #7e22ff55;display:flex;align-items:center;justify-content:center;text-align:center}.laptop-screen strong{font-size:clamp(18px,3vw,30px);line-height:1.1;text-shadow:0 0 18px #b52cff}.laptop-base{height:18px;width:112%;margin-left:-6%;background:linear-gradient(#d9d8f0,#6f6b91 60%,#28243c);clip-path:polygon(7% 0,93% 0,100% 100%,0 100%);border-radius:0 0 14px 14px;box-shadow:0 10px 20px #0009}.phone{position:absolute;right:1%;bottom:8px;width:105px;height:205px;border:5px solid #a5a4c5;border-radius:22px;background:linear-gradient(160deg,#090b1d,#1b0b37);box-shadow:0 0 24px #9b22ff;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:14px;font-weight:900}.phone:before{content:"";position:absolute;top:5px;width:35px;height:6px;border-radius:8px;background:#68647c}.india-glow{position:absolute;left:2%;top:22%;font-size:76px;filter:drop-shadow(0 0 18px #6b4dff);opacity:.9}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 16px;text-align:center}.stats-row .feature{border:0;border-right:1px solid #60417f;border-radius:0;background:transparent;box-shadow:none;padding:10px}.stats-row .feature:last-child{border-right:0}.section-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.demo-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.demo-tile{min-height:115px;border:1px solid #4a2b6f;border-radius:13px;overflow:hidden;background:linear-gradient(145deg,#1d2450,#090817);display:flex;flex-direction:column;justify-content:flex-end;text-align:center;box-shadow:0 0 14px #6b18c522}.demo-art{height:82px;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 50% 35%,#6533a6,#122b52 65%,#080817)}.demo-tile b{font-size:12px;padding:7px;background:#080817dd}.category-icon{font-size:25px;display:block;margin-bottom:6px;filter:drop-shadow(0 0 8px #8b22ff)}
+@media(max-width:760px){header{align-items:flex-start}.hero{display:flex;min-height:540px;padding:30px 5px 18px;gap:0}.hero-copy{width:100%}.hero-art{width:100%;min-height:230px;margin-top:0}.laptop{width:75%;height:170px}.laptop-screen{height:150px}.phone{width:78px;height:155px;font-size:11px;right:0}.india-glow{font-size:50px;left:0}.orbit{bottom:0}.stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}.stats-row .feature{padding:9px 3px;font-size:12px}.stats-row .muted{font-size:10px}.demo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.section-title-row{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.hero{min-height:550px}.stats-row .feature b{font-size:13px}.demo-grid{gap:7px}.demo-tile{min-height:100px}.demo-art{height:68px}}
+
 @media(max-width:760px){header{padding:12px 16px;align-items:center;flex-direction:row;flex-wrap:wrap}.brand{font-size:16px}.brand span{font-size:19px}nav{gap:4px;justify-content:flex-start;width:100%}nav a{font-size:12px;padding:8px}.wrap{padding:0 15px}.hero{min-height:420px;padding:42px 5px 28px;justify-content:flex-start}.hero:after{right:0;top:225px;width:100%;height:155px;font-size:70px;letter-spacing:-12px;opacity:.72}.hero:before{right:0;top:205px;width:100%;height:170px}.hero h1{max-width:100%;font-size:clamp(38px,10vw,58px)}.lead{max-width:100%;font-size:15px}.hero .btn{margin-top:4px}.section{padding:28px 0 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:15px}.price{font-size:29px}.card h3{font-size:17px}.categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){.features[aria-label="Platform highlights"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.grid{grid-template-columns:1fr}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.hero:after{top:250px}.hero{min-height:450px}}
 </style>
@@ -34,12 +43,20 @@ label{display:block;font-size:13px;color:#e7d5fa;margin:12px 0 6px}input,select,
 </header>
 <main class="wrap">
 <section class="hero">
- <div class="eyebrow">🚀 India's No.1 AI Website Builder</div>
- <h1>ALL INDIA<br><span>SMART HUB</span></h1>
- <p class="lead"><b>Create Your Own Website in Minutes</b><br>AI Power&nbsp; • &nbsp;Modern Design&nbsp; • &nbsp;Earn Online<br>તમારા બિઝનેસ, દુકાન અથવા વ્યક્તિગત કામ માટે પ્રીમિયમ વેબસાઇટ બનાવો.</p>
- <button class="btn" onclick="document.querySelector('#plans').scrollIntoView()">👑 Get Started Free&nbsp; →</button>
+ <div class="hero-copy">
+  <div class="eyebrow">🚀 India's No.1 AI Website Builder</div>
+  <h1>ALL INDIA<br><span>SMART HUB</span></h1>
+  <p class="lead"><b>Create Your Own Website in Minutes</b><br>AI Power&nbsp; • &nbsp;Modern Design&nbsp; • &nbsp;Earn Online<br>તમારા બિઝનેસ, દુકાન અથવા વ્યક્તિગત કામ માટે પ્રીમિયમ વેબસાઇટ બનાવો.</p>
+  <button class="btn" onclick="document.querySelector('#plans').scrollIntoView({behavior:'smooth'})">👑 Get Offer&nbsp; →</button>
+  <button class="btn secondary" style="margin-left:8px" onclick="document.querySelector('#demos').scrollIntoView({behavior:'smooth'})">▶ Watch Demo</button>
+ </div>
+ <div class="hero-art" aria-label="Laptop and mobile website preview">
+  <div class="india-glow">🌐</div>
+  <div class="laptop"><div class="laptop-screen"><strong>👑 ALL INDIA<br><span class="grad">SMART HUB</span></strong></div><div class="laptop-base"></div></div>
+  <div class="phone">👑<br><br>ALL INDIA<br><span class="grad">SMART HUB</span></div><div class="orbit"></div>
+ </div>
 </section>
-<section class="features" aria-label="Platform highlights" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px;text-align:center">
+<section class="stats-row" aria-label="Platform highlights">
  <div class="feature"><b>👥 10K+</b><span class="muted">Happy Users</span></div>
  <div class="feature"><b>⭐ 4.9/5</b><span class="muted">User Rating</span></div>
  <div class="feature"><b>⚡ Instant</b><span class="muted">Setup</span></div>
@@ -48,13 +65,24 @@ label{display:block;font-size:13px;color:#e7d5fa;margin:12px 0 6px}input,select,
 <section class="section" id="plans">
  <h2>Choose Your <span class="grad">Plan</span></h2><p class="sub">તમારી જરૂરિયાત મુજબ પ્લાન પસંદ કરો.</p>
  <div class="grid">
-  <article class="card"><span class="pill">STARTER</span><div class="price">₹99</div><p class="muted">1 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી ₹99/મહિનો</p><button class="btn" onclick="choosePlan('Starter',99)">Choose Plan</button></article>
-  <article class="card"><span class="pill">WEEKLY</span><div class="price">₹199</div><p class="muted">1 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી ₹99/મહિનો</p><button class="btn" onclick="choosePlan('Weekly',199)">Choose Plan</button></article>
-  <article class="card"><span class="pill">PLUS</span><div class="price">₹299</div><p class="muted">1 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી</p><button class="btn" onclick="choosePlan('Plus',299)">Choose Plan</button></article>
-  <article class="card"><span class="pill">PREMIUM</span><div class="price">₹399</div><p class="muted">5 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી</p><button class="btn" onclick="choosePlan('Premium',399)">Choose Plan</button></article>
-  <article class="card"><span class="pill">ULTIMATE</span><div class="price">₹499</div><p class="muted">5 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી<br>તમારી સાઇટ પર અમારી જાહેરાત નહીં</p><button class="btn" onclick="choosePlan('Ultimate',499)">Choose Plan</button></article>
+  <article class="card" onclick="choosePlan('Starter',99)"><span class="pill">STARTER</span><div class="price">₹99</div><p class="muted">1 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી ₹99/મહિનો</p><button class="btn" onclick="event.stopPropagation();choosePlan('Starter',99)">Choose Plan</button></article>
+  <article class="card" onclick="choosePlan('Weekly',199)"><span class="pill">WEEKLY</span><div class="price">₹199</div><p class="muted">1 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી ₹99/મહિનો</p><button class="btn" onclick="event.stopPropagation();choosePlan('Weekly',199)">Choose Plan</button></article>
+  <article class="card" onclick="choosePlan('Plus',299)"><span class="pill">PLUS</span><div class="price">₹299</div><p class="muted">1 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી</p><button class="btn" onclick="event.stopPropagation();choosePlan('Plus',299)">Choose Plan</button></article>
+  <article class="card" onclick="choosePlan('Premium',399)"><span class="pill">PREMIUM</span><div class="price">₹399</div><p class="muted">2 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી</p><button class="btn" onclick="event.stopPropagation();choosePlan('Premium',399)">Choose Plan</button></article>
+  <article class="card" onclick="choosePlan('Ultimate',499)"><span class="pill">ULTIMATE</span><div class="price">₹499</div><p class="muted">5 દિવસનો પ્લાન<br>હોસ્ટિંગ અલગથી<br>તમારી સાઇટ પર અમારી જાહેરાત નહીં</p><button class="btn" onclick="event.stopPropagation();choosePlan('Ultimate',499)">Choose Plan</button></article>
  </div>
  <p class="sub" style="margin-top:16px;font-size:12px">ફ્રી હોસ્ટિંગ પૂરી થયા પછી હોસ્ટિંગ ₹99/મહિનો. કસ્ટમ ડોમેનનો ખર્ચ અલગ હોઈ શકે છે.</p>
+</section>
+<section class="section" id="demos">
+ <div class="section-title-row"><div><h2 style="text-align:left;margin:0">▶ Live Demo <span class="grad">Showcase</span></h2><p class="sub" style="text-align:left;margin:4px 0 14px">Explore stunning website design ideas.</p></div><a class="btn secondary" href="#designs" style="text-decoration:none">View Designs →</a></div>
+ <div class="demo-grid">
+  <div class="demo-tile"><div class="demo-art">🏙️</div><b>Business Website</b></div>
+  <div class="demo-tile"><div class="demo-art">🛍️</div><b>E-Commerce Store</b></div>
+  <div class="demo-tile"><div class="demo-art">📸</div><b>Portfolio Website</b></div>
+  <div class="demo-tile"><div class="demo-art">💻</div><b>Blog Website</b></div>
+  <div class="demo-tile"><div class="demo-art">🍽️</div><b>Restaurant Website</b></div>
+  <div class="demo-tile"><div class="demo-art">🚘</div><b>Landing Page</b></div>
+ </div>
 </section>
 <section class="section" id="categories"><h2>20 Website <span class="grad">Categories</span></h2><p class="sub">તમારી વેબસાઇટનો પ્રકાર પસંદ કરો.</p><div class="categories" id="categoryList"></div></section>
 <section class="section" id="designs"><h2>Choose Your <span class="grad">Design</span></h2><p class="sub">Premium ડિઝાઇન પ્લાનમાં સામેલ. Ultra Premium 3D ડિઝાઇન માટે પસંદગી દીઠ વધારાના ₹10.</p>
@@ -68,35 +96,4 @@ label{display:block;font-size:13px;color:#e7d5fa;margin:12px 0 6px}input,select,
   <article class="card design-card" data-design="Ultra Premium 2" onclick="selectDesign(this)"><div class="preview">💎</div><h3>Ultra Premium 2</h3><p class="muted">3D glass concept · +₹10</p></article>
   <article class="card design-card" data-design="Ultra Premium 3" onclick="selectDesign(this)"><div class="preview">🌌</div><h3>Ultra Premium 3</h3><p class="muted">3D immersive concept · +₹10</p></article>
   <article class="card design-card" data-design="Ultra Premium 4" onclick="selectDesign(this)"><div class="preview">🚀</div><h3>Ultra Premium 4</h3><p class="muted">3D futuristic concept · +₹10</p></article>
-  <article class="card design-card" data-design="Ultra Premium 5" onclick="selectDesign(this)"><div class="preview">🏛️</div><h3>Ultra Premium 5</h3><p class="muted">3D architectural concept · +₹10</p></article>
- </div>
-</section>
-<section class="section" id="how"><h2>How It <span class="grad">Works</span></h2><div class="features">
- <div class="feature"><b>01 · Choose a plan</b><span class="muted">તમારી જરૂરિયાત મુજબ પ્લાન પસંદ કરો.</span></div>
- <div class="feature"><b>02 · Make payment</b><span class="muted">FamPay QR દ્વારા પેમેન્ટ કરો અને UTR/reference વિગતો આપો.</span></div>
- <div class="feature"><b>03 · Payment review</b><span class="muted">પેમેન્ટ મેન્યુઅલી ચેક થયા પછી જ મંજૂરી મળશે.</span></div>
- <div class="feature"><b>04 · Create your website</b><span class="muted">કેટેગરી, ભાષા અને ડિઝાઇન પસંદ કરીને વેબસાઇટની વિગતો આપો.</span></div>
- </div></section>
-<section class="section"><div class="notice"><b>મહત્વપૂર્ણ:</b> UTR મોકલવાથી પેમેન્ટ આપમેળે ચકાસાતું નથી. ખાતામાં રકમ જમા થઈ છે તે ચકાસ્યા પછી જ Admin મંજૂરી આપશે. AI generation, ZIP export, pending-order dashboard અને hosting publish માટે વધારાનું backend/API configuration જરૂરી છે.</div></section>
-<section class="section" id="admin"><h2>Admin <span class="grad">Panel</span></h2><p class="sub">Admin accountથી login કરીને Order ID approve અથવા reject કરો.</p>
- <div class="card adminbox">
-  <label>Admin Email</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email">
-  <label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password">
-  <button class="btn" style="margin-top:14px;width:100%" onclick="adminLogin()">Admin Login</button>
-  <div id="adminStatus" class="status">હજુ Admin login થયેલ નથી.</div>
-  <div id="adminActions" class="hidden">
-   <label>Pending Order ID</label><input id="orderId" type="number" min="1" placeholder="Order ID">
-   <div class="grid" style="margin-top:12px"><button class="btn" onclick="updateOrder('approve')">Approve Payment</button><button class="btn secondary" onclick="updateOrder('reject')">Reject Payment</button></div>
-   <button class="btn secondary" style="margin-top:12px;width:100%" onclick="adminLogout()">Logout</button>
-  </div>
- </div>
-</section>
-</main>
-<footer>© 2026 ALL INDIA SMART HUB · Premium Website Builder</footer>
-
-<div class="modal" id="paymentModal" role="dialog" aria-modal="true">
- <div class="modalbox">
-  <button class="close" onclick="closeModal()" aria-label="Close">×</button>
-  <h2>Complete Your <span class="grad">Payment</span></h2>
-  <p class="muted" id="selectedPlanText">Plan</p>
-  <img class="qr" src="data:image/png;base64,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
+  <article class="card design-card" data-design="U
