@@ -1,776 +1,774 @@
-
 <!DOCTYPE html>
 <html lang="gu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090611">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ALL INDIA SMART HUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{
-  --bg:#080511;
-  --panel:#151027;
-  --line:#63329a;
-  --purple:#a100ff;
-  --green:#22e58b;
-  --muted:#c9bdd9;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{
-  margin:0;background:
-  radial-gradient(ellipse at 50% 0%,#28104b,transparent 40%),
-  var(--bg);
-  color:white;font-family:Arial,sans-serif;
-}
-header{
-  position:sticky;top:0;z-index:10;
-  background:#090611f2;border-bottom:1px solid var(--line);
-  padding:12px 4%;display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;
-}
-.brand{font-weight:900;font-size:17px}
-.brand span{display:block;color:#d45bff;font-size:22px}
-nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;padding:8px;font-size:13px}
-button,select,input{font:inherit}
-.btn{
-  border:1px solid #c16bff;border-radius:30px;
-  padding:12px 20px;
-  background:linear-gradient(100deg,#7900e8,#b300ff);
-  color:white;font-weight:bold;cursor:pointer;
-}
-.btn.secondary{background:#211532}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.lang-select{
-  border:1px solid #c16bff;border-radius:25px;
-  padding:9px;background:#1b1230;color:white;
-}
-.wrap{max-width:1200px;margin:auto;padding:0 18px}
-.hero{
-  display:grid;grid-template-columns:1fr 1fr;
-  align-items:center;gap:25px;padding:55px 0 35px;
-  min-height:350px;
-}
-.eyebrow,.pill{
-  display:inline-block;background:#53109a;
-  border:1px solid #b85bff;border-radius:25px;
-  padding:7px 12px;font-size:12px;font-weight:bold;
-}
-h1{font-size:clamp(38px,6vw,68px);line-height:1;margin:18px 0}
-h1 span{
-  background:linear-gradient(90deg,#fff,#c06bff,#9c22ff);
-  -webkit-background-clip:text;color:transparent;
-}
-.lead{color:#eee;line-height:1.7}
-.hero-art{min-height:220px;display:grid;place-items:center}
-.devices{font-size:clamp(70px,10vw,120px);text-align:center;
-  filter:drop-shadow(0 0 25px #982cff)}
-.device-caption{text-align:center;color:#d7b7ff;font-weight:bold}
-.section{padding:30px 0}
-.section h2{text-align:center;font-size:clamp(25px,4vw,36px)}
-.sub{text-align:center;color:var(--muted);line-height:1.6;margin:0 auto 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}
-.card{
-  background:linear-gradient(145deg,#19132d,#0e0a1b);
-  border:1px solid var(--line);border-radius:17px;
-  padding:18px;box-shadow:0 10px 30px #0006;
-  position:relative;
-}
-.card.selected{
-  border:2px solid var(--green);
-  background:linear-gradient(145deg,#173d30,#151027);
-  box-shadow:0 0 22px #22e58b55;
-}
-.card.selected::before{
-  content:"✓ SELECTED";position:absolute;top:8px;right:8px;
-  background:#16a34a;color:white;font-size:10px;
-  font-weight:bold;padding:6px 9px;border-radius:20px;
-}
-.card h3{margin:8px 0}
-.price{font-size:32px;font-weight:900;margin:12px 0}
-.muted{color:var(--muted);font-size:13px;line-height:1.6}
-.card .btn{width:100%;margin-top:10px}
-.design-preview{
-  height:105px;border-radius:11px;margin-bottom:12px;
-  display:grid;place-items:center;font-size:35px;
-  background:radial-gradient(circle at 50% 30%,#8e24ff,#21103c 65%,#090611);
-  border:1px solid #7734ad;
-}
-.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.cat{
-  padding:14px;text-align:center;border:1px solid #49256b;
-  border-radius:12px;background:#151027;color:white;cursor:pointer;
-}
-.cat.selected{border:2px solid var(--green);background:#174632;font-weight:bold}
-.notice,.status{
-  border:1px solid #694a89;background:#1a102a;
-  border-radius:12px;padding:14px;color:#e5d8f2;
-  font-size:13px;line-height:1.6;
-}
-footer{
-  text-align:center;padding:28px;color:#b3a2c9;
-  border-top:1px solid #49256b;margin-top:35px;
-}
-.field{
-  width:100%;padding:12px;border-radius:9px;
-  border:1px solid #60447a;background:#0d0915;
-  color:white;margin:6px 0 12px;
-}
-.modal{
-  display:none;position:fixed;inset:0;z-index:30;
-  background:#000d;overflow:auto;padding:18px;
-}
-.modal.show{display:flex;align-items:center;justify-content:center}
-.modalbox{
-  width:min(520px,100%);
-  background:linear-gradient(145deg,#211333,#10091e);
-  border:1px solid #a34cff;border-radius:18px;
-  padding:20px;max-height:95vh;overflow:auto;
-}
-.modalbox h2{margin-top:8px}
-.close{
-  float:right;border:0;border-radius:50%;
-  background:#39204e;color:white;width:34px;
-  height:34px;font-size:20px;cursor:pointer;
-}
-.qr{display:block;width:min(290px,100%);margin:14px auto;border-radius:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#080611;color:#fff}
+header{padding:22px 15px;text-align:center;background:linear-gradient(120deg,#160b35,#421080,#170b35);border-bottom:1px solid #9b55ff}
+header h1{font-size:26px;color:#d9b7ff}
+header p{color:#c9b5e8;margin-top:7px}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px;background:#100b1d}
+button{border:0;padding:12px 17px;border-radius:9px;background:linear-gradient(90deg,#762bce,#a34dff);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+select,input{width:100%;padding:13px;margin-top:7px;border:1px solid #65428d;border-radius:8px;background:#171023;color:white}
+option{background:#171023}
+.container{width:min(1100px,94%);margin:25px auto}
+.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#1b1030,#32105c);border:1px solid #63369b;border-radius:18px}
+.hero h2{font-size:30px;color:#e2c8ff;margin-bottom:12px}
+.hero p{color:#d1c0e5;line-height:1.7}
+.section-title{text-align:center;color:#d9b7ff;margin:30px 0 18px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#151020;border:1px solid #49316b;border-radius:14px;padding:20px}
+.card h3{color:#d9b7ff;margin-bottom:12px}
+.price{font-size:27px;font-weight:bold;color:#c78aff;margin:12px 0}
+.card p{color:#c8bdd8;line-height:1.7}
+.card button{width:100%;margin-top:15px}
+.selected{border:2px solid #bd7aff;box-shadow:0 0 16px #782acb}
+.field{margin:15px 0}
+.field label{display:block;color:#ddc8f6;font-weight:bold}
+.note{font-size:13px;color:#b9a6d1;margin-top:8px;line-height:1.6}
+.status{margin-top:15px;padding:12px;border-radius:8px;background:#211532;color:#e5d5ff;display:none;overflow-wrap:anywhere}
 .hidden{display:none!important}
-.whatsapp-float{
-  position:fixed;right:18px;bottom:18px;z-index:25;
-  width:60px;height:60px;border-radius:50%;
-  display:grid;place-items:center;background:#25D366;
-  box-shadow:0 5px 22px #0009;border:2px solid white;
-  text-decoration:none;font-size:30px;
-}
-@media(max-width:720px){
-  header{padding:10px 14px}
-  .hero{grid-template-columns:1fr;padding:35px 0 20px}
-  .hero-art{min-height:145px}
-  .devices{font-size:75px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .card{padding:13px}
-}
-@media(max-width:390px){
-  .grid{grid-template-columns:1fr}
-  nav a{padding:7px 5px}
-}
+.design-option,.category-option{padding:12px;border:1px solid #63428a;border-radius:9px;background:#1a1228;cursor:pointer;text-align:center}
+.design-option.selected,.category-option.selected{border:2px solid #c58aff;background:#321a4b}
+footer{text-align:center;padding:25px;color:#b9a5ce;border-top:1px solid #38234e;margin-top:40px}
+a{color:#d8b4ff}
+.qr{width:220px;max-width:100%;display:block;margin:15px auto;border-radius:12px;background:white;padding:8px}
+.order{padding:15px;margin:12px 0;background:#1a1228;border:1px solid #65428d;border-radius:10px;overflow-wrap:anywhere}
+.order button{margin:8px 5px 0 0}
 </style>
 </head>
 
 <body>
+
 <header>
-  <div class="brand">👑 ALL INDIA <span>SMART HUB</span></div>
-  <nav>
-    <a href="#plans" data-i18n="navPlans">Plans</a>
-    <a href="#categories" data-i18n="navCategories">Categories</a>
-    <a href="#designs" data-i18n="navDesigns">Designs</a>
-    <a href="#how" data-i18n="navHow">How It Works</a>
-    <select class="lang-select" id="languageSelect" aria-label="Language">
-      <option value="en">English</option>
-      <option value="gu">ગુજરાતી</option>
-      <option value="hi">हिन्दी</option>
-    </select>
-  </nav>
+<h1>ALL INDIA SMART HUB</h1>
+<p id="subtitle">તમારી પોતાની વેબસાઇટ બનાવવાની સરળ સેવા</p>
 </header>
 
-<main class="wrap">
-<section class="hero">
-  <div>
-    <div class="eyebrow" data-i18n="eyebrow">🚀 AI WEBSITE BUILDER</div>
-    <h1>ALL INDIA<br><span>SMART HUB</span></h1>
-    <p class="lead" data-i18n="heroLead">
-      Create your own website in minutes. Modern websites for your business, shop, or personal use.
-    </p>
-    <button class="btn" onclick="document.querySelector('#plans').scrollIntoView({behavior:'smooth'})" data-i18n="getOffer">
-      👑 Get Offer →
-    </button>
-  </div>
-  <div class="hero-art">
-    <div>
-      <div class="devices">💻　📱</div>
-      <div class="device-caption">BUILD · PROMOTE · GROW</div>
-    </div>
-  </div>
+<nav>
+<button onclick="goTo('home')" id="navHome">Home</button>
+<button onclick="goTo('plans')" id="navPlans">Plans</button>
+<button onclick="goTo('create')" id="navCreate">Create Website</button>
+<button onclick="goTo('adminLogin')" id="navAdmin">Admin</button>
+
+<select id="language" onchange="changeLanguage()" style="width:auto;margin:0">
+<option value="gu">ગુજરાતી</option>
+<option value="en">English</option>
+</select>
+</nav>
+
+<main class="container">
+
+<section id="home">
+<div class="hero">
+<h2 id="heroTitle">તમારો ડિજિટલ બિઝનેસ શરૂ કરો</h2>
+<p id="heroText">તમારી જરૂરિયાત મુજબ પ્રોફેશનલ વેબસાઇટ બનાવો. સરળ પ્લાન પસંદ કરો અને ઓર્ડર મોકલો.</p>
+<br>
+<button onclick="goTo('plans')" id="heroButton">પ્લાન જુઓ</button>
+</div>
+
+<h2 class="section-title" id="featuresTitle">અમારી સુવિધાઓ</h2>
+
+<div class="grid">
+<div class="card">
+<h3>Website Design</h3>
+<p id="feature1">આકર્ષક અને આધુનિક વેબસાઇટ ડિઝાઇન.</p>
+</div>
+
+<div class="card">
+<h3>Mobile Friendly</h3>
+<p id="feature2">મોબાઇલ અને કમ્પ્યુટર બંનેમાં ઉપયોગી.</p>
+</div>
+
+<div class="card">
+<h3>Easy Process</h3>
+<p id="feature3">પ્લાન પસંદ કરો અને ઓર્ડર મોકલો.</p>
+</div>
+</div>
 </section>
 
-<section class="section" id="plans">
-  <h2 data-i18n="choosePlan">Choose Your Plan</h2>
-  <p class="sub" data-i18n="planSub">Choose a plan, then select a category and design.</p>
-  <div class="grid" id="planGrid"></div>
+<section id="plans" class="hidden">
+<h2 class="section-title" id="plansTitle">અમારા પ્લાન</h2>
+<div class="grid" id="plansGrid"></div>
 </section>
 
-<section class="section" id="categories">
-  <h2 data-i18n="websiteCategory">Website Categories</h2>
-  <p class="sub" data-i18n="categorySub">Choose a category that matches your work.</p>
-  <div class="categories" id="categoryList"></div>
+<section id="create" class="hidden">
+<h2 class="section-title" id="createTitle">તમારી વેબસાઇટ બનાવો</h2>
+
+<div class="card">
+
+<h3 id="planHeading">1. પ્લાન પસંદ કરો</h3>
+<div class="grid" id="planChoices"></div>
+
+<h3 style="margin-top:25px" id="categoryHeading">2. કેટેગરી પસંદ કરો</h3>
+<div class="grid" id="categoryChoices"></div>
+
+<div class="field hidden" id="otherCategoryBox">
+<label id="otherCategoryLabel">તમારી કેટેગરી લખો</label>
+<input id="otherCategory" placeholder="તમારી કેટેગરી લખો">
+</div>
+
+<h3 style="margin-top:25px" id="designHeading">3. ડિઝાઇન પસંદ કરો</h3>
+<div class="grid" id="designChoices"></div>
+
+<div class="field">
+<label id="nameLabel">તમારું નામ</label>
+<input id="customerName" placeholder="તમારું નામ">
+</div>
+
+<div class="field">
+<label id="contactLabel">મોબાઇલ નંબર</label>
+<input id="customerContact" type="tel" placeholder="મોબાઇલ નંબર">
+</div>
+
+<div class="field">
+<label id="utrLabel">Payment UTR / Reference ID</label>
+<input id="utr" placeholder="Payment Reference ID">
+</div>
+
+<div class="field">
+<label id="qrLabel">Payment QR Code</label>
+<img class="qr" src="payment-qr.png" alt="Payment QR Code">
+<p class="note" id="qrNote">QR કોડ સ્કેન કરીને ચુકવણી કરો અને પછી UTR નંબર દાખલ કરો.</p>
+</div>
+
+<div class="field">
+<label id="screenshotLabel">Payment Screenshot (વૈકલ્પિક)</label>
+<input id="paymentScreenshot" type="file" accept="image/*">
+<p class="note" id="screenshotNote">આ ફાઇલ હાલ આપમેળે અપલોડ થતી નથી. UTR નંબર જરૂર દાખલ કરો.</p>
+</div>
+
+<div class="card">
+<h3 id="totalHeading">ઓર્ડરની વિગતો</h3>
+<p id="selectedPlanText">Plan: -</p>
+<p id="selectedCategoryText">Category: -</p>
+<p id="selectedDesignText">Design: -</p>
+<p class="price" id="totalPrice">₹0</p>
+</div>
+
+<br>
+<button style="width:100%" onclick="submitOrder()" id="submitButton">ઓર્ડર મોકલો</button>
+<div class="status" id="paymentStatus"></div>
+
+</div>
 </section>
 
-<section class="section" id="designs">
-  <h2 data-i18n="chooseDesign">Choose Your Design</h2>
-  <p class="sub" data-i18n="designSub">10 designs: first 5 included, last 5 cost extra ₹20.</p>
-  <div class="grid" id="designGrid"></div>
-  <div style="text-align:center;margin-top:20px">
-    <button class="btn" id="createWebBtn" onclick="createWeb()" disabled data-i18n="createWeb">
-      Create a Website →
-    </button>
-    <p class="muted" id="selectionHint">Please select a plan, category, and design first.</p>
-  </div>
+<section id="adminLogin" class="hidden">
+<h2 class="section-title">Owner / Admin Login</h2>
+
+<div class="card" style="max-width:450px;margin:auto">
+<div class="field">
+<label>Email</label>
+<input id="adminEmail" type="email" placeholder="Owner email">
+</div>
+
+<div class="field">
+<label>Password</label>
+<input id="adminPassword" type="password" placeholder="Password">
+</div>
+
+<button style="width:100%" onclick="adminLogin()">Login</button>
+<div class="status" id="adminLoginStatus"></div>
+</div>
 </section>
 
-<section class="section" id="how">
-  <h2 data-i18n="howTitle">How It Works</h2>
-  <div class="notice" id="howSteps"></div>
+<section id="adminPanel" class="hidden">
+<div class="card">
+<h2>Admin Panel</h2>
+<p id="adminWelcome"></p>
+<br>
+<button onclick="loadOrders()">Refresh Orders</button>
+<button onclick="adminLogout()">Logout</button>
+<div id="ordersList"></div>
+<div class="status" id="adminStatus"></div>
+</div>
 </section>
 
-<section class="section" id="admin">
-  <h2 data-i18n="adminPanel">Admin Panel</h2>
-  <p class="sub" data-i18n="adminSub">Approve or reject orders after checking payment.</p>
-  <div class="modalbox" style="margin:15px auto">
-    <label for="adminEmail" data-i18n="adminEmail">Admin Email</label>
-    <input class="field" id="adminEmail" type="email" autocomplete="username" placeholder="Admin email">
-    <label for="adminPassword" data-i18n="password">Password</label>
-    <input class="field" id="adminPassword" type="password" autocomplete="current-password" placeholder="Password">
-    <button class="btn" style="width:100%" onclick="adminLogin()" data-i18n="adminLogin">Admin Login</button>
-    <div class="status" id="adminStatus">Admin login required.</div>
-    <div id="adminActions" class="hidden">
-      <label for="orderId" data-i18n="orderId">Order ID</label>
-      <input class="field" id="orderId" type="number" min="1" placeholder="Order ID">
-      <div class="row">
-        <button class="btn" onclick="updateOrder('approve')" data-i18n="approve">Approve</button>
-        <button class="btn secondary" onclick="updateOrder('reject')" data-i18n="reject">Reject</button>
-      </div>
-      <button class="btn secondary" style="width:100%;margin-top:10px" onclick="adminLogout()" data-i18n="logout">Logout</button>
-    </div>
-  </div>
-</section>
 </main>
 
-<footer data-i18n="footer">© ALL INDIA SMART HUB · Build your digital presence</footer>
+<footer>
+<p>© 2026 ALL INDIA SMART HUB</p>
+<p>Support: <a href="https://wa.me/919924633526" target="_blank">WhatsApp Support</a></p>
+</footer>
 
-<a class="whatsapp-float" id="whatsappSupport" href="#" target="_blank" rel="noopener" aria-label="WhatsApp Support" title="WhatsApp Support">☏</a>
+/* ===============================
+   ALL INDIA SMART HUB
+   PART 2/3 — 3 LANGUAGE SYSTEM
+   Gujarati + Hindi + English
+================================ */
 
-<!-- PART 2: WEBSITE DATA AND SELECTION SYSTEM -->
-
-<!-- PAYMENT MODAL -->
-<div class="modal" id="paymentModal">
-  <div class="modalbox">
-    <button class="close" type="button" onclick="closeModal()">×</button>
-    <h2 data-i18n="paymentTitle">Complete Your Order</h2>
-    <div id="orderSummary" class="notice"></div>
-
-    <div class="notice" style="text-align:center;margin-top:14px">
-      <h3 data-i18n="scanQR">Scan QR Code to Pay</h3>
-      <img class="qr" id="paymentQR" src="payment-qr.png"
-           alt="Payment QR Code">
-      <p data-i18n="payInstruction">Scan QR and complete payment.</p>
-      <p class="muted">If QR does not appear, contact WhatsApp support.</p>
-    </div>
-
-    <form id="paymentForm" onsubmit="submitOrder(event)">
-      <label data-i18n="fullName">Full Name</label>
-      <input class="field" id="customerName" required maxlength="100">
-
-      <label data-i18n="mobileNumber">Mobile Number</label>
-      <input class="field" id="customerContact" type="tel"
-             inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
-
-      <label data-i18n="utrLabel">Payment UTR / Reference ID</label>
-      <input class="field" id="utr" required maxlength="100">
-
-      <label data-i18n="screenshotLabel">Payment Screenshot (Optional)</label>
-      <input class="field" id="paymentScreenshot" type="file"
-             accept="image/png,image/jpeg,image/webp">
-
-      <button class="btn" id="submitOrderBtn" type="submit"
-              style="width:100%" data-i18n="submitOrder">Submit Order</button>
-      <p class="status" id="paymentStatus" aria-live="polite"></p>
-    </form>
-  </div>
-</div>
-
-<!-- RESULT MODAL -->
-<div class="modal" id="resultModal">
-  <div class="modalbox">
-    <button class="close" onclick="closeResult()">×</button>
-    <h2 id="resultTitle">Order Status</h2>
-    <p id="resultMessage"></p>
-    <button class="btn" onclick="closeResult()" data-i18n="close">Close</button>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-"use strict";
-
-/* SUPABASE CONFIGURATION */
+// SUPABASE SETTINGS
 const SUPABASE_URL = "https://ezedznmmzhojcrickrat.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_lVbh0bnFJo22xYHV8cPy2A_orr9mjvd";
-const API_URL = SUPABASE_URL + "/functions/v1/hyper-endpoint";
 
-let sb = null;
-let adminSession = null;
-let currentLang = "gu";
-let selectedPlan = null;
-let selectedCategory = null;
-let selectedDesign = null;
-let submitting = false;
+const ENDPOINT = SUPABASE_URL + "/functions/v1/hyper-endpoint";
 
-const $ = id => document.getElementById(id);
-
-const plans = [
-  {name:"Starter",price:99,duration:1},
-  {name:"Weekly",price:199,duration:1},
-  {name:"Plus",price:299,duration:1},
-  {name:"Premium",price:399,duration:2,best:true},
-  {name:"Ultimate",price:499,duration:5}
-];
-
-const categories = [
-  "Business","E-Commerce","Portfolio","Blog","Restaurant",
-  "Education","Real Estate","Travel","Photography","Health",
-  "Salon","Technology","Fashion","Personal","Agency",
-  "Construction","Event","NGO","Hotel","Other"
-];
-
-const designs = [
-  {name:"Modern Business",icon:"💼",price:0},
-  {name:"Professional Portfolio",icon:"🎨",price:0},
-  {name:"Education Website",icon:"📚",price:0},
-  {name:"Online Shopping",icon:"🛍️",price:0},
-  {name:"Personal Website",icon:"👤",price:0},
-  {name:"Luxury Business",icon:"💎",price:20},
-  {name:"Creative Portfolio",icon:"🌈",price:20},
-  {name:"Advanced Education",icon:"🎓",price:20},
-  {name:"Premium Store",icon:"🏬",price:20},
-  {name:"Premium Personal",icon:"👑",price:20}
-];
+// LANGUAGE SETTINGS
+let currentLanguage = localStorage.getItem("smartHubLanguage") || "gu";
 
 const translations = {
-en:{
-  navPlans:"Plans",navCategories:"Categories",navDesigns:"Designs",
-  navHow:"How It Works",eyebrow:"🚀 AI WEBSITE BUILDER",
-  heroLead:"Create your own website in minutes. Modern websites for your business, shop, or personal use.",
-  getOffer:"👑 Get Offer →",choosePlan:"Choose Your Plan",
-  planSub:"Choose a plan, then select a category and design.",
-  websiteCategory:"Website Categories",categorySub:"Choose a category.",
-  chooseDesign:"Choose Your Design",
-  designSub:"First 5 designs included. Last 5 cost extra ₹20.",
-  createWeb:"Create a Website →",selectFirst:"Select a plan, category and design first.",
-  howTitle:"How It Works",adminPanel:"Admin Panel",
-  adminSub:"Approve or reject orders after checking payment.",
-  adminEmail:"Admin Email",password:"Password",adminLogin:"Admin Login",
-  orderId:"Order ID",approve:"Approve",reject:"Reject",logout:"Logout",
-  footer:"© ALL INDIA SMART HUB · Build your digital presence",
-  paymentTitle:"Complete Your Order",scanQR:"Scan QR Code to Pay",
-  payInstruction:"Scan QR and complete your payment.",
-  fullName:"Full Name",mobileNumber:"Mobile Number",
-  utrLabel:"Payment UTR / Reference ID",
-  screenshotLabel:"Payment Screenshot (Optional)",
-  submitOrder:"Submit Order",close:"Close",
-  selected:"✓ SELECTED",included:"Included",extra:"Extra ₹20",
-  builderAccess:"Builder Access",day:"day",days:"days",
-  bestValue:"BEST VALUE",selectPlan:"Select Plan",
-  chooseCategory:"Select Category",chooseDesignText:"Select Design",
-  steps:["1. Choose your plan","2. Select a category and design",
-  "3. Pay using the QR code","4. Submit order details"],
-  orderSuccess:"Order submitted. Please wait for admin confirmation.",
-  orderFailed:"Order could not be submitted. Please try again.",
-  networkError:"Network error. Check your internet connection.",
-  invalidMobile:"Enter a valid 10-digit mobile number.",
-  invalidUTR:"Enter your payment reference ID.",
-  fillDetails:"Please complete all required fields.",
-  sending:"Submitting order..."
+
+gu: {
+home:"હોમ",
+plans:"પ્લાન",
+name:"તમારું નામ",
+mobile:"મોબાઇલ નંબર",
+utr:"UTR / Transaction ID",
+selectPlan:"પ્લાન પસંદ કરો",
+selectCategory:"કેટેગરી પસંદ કરો",
+selectDesign:"ડિઝાઇન પસંદ કરો",
+other:"અન્ય",
+otherEnter:"તમારી કેટેગરી લખો",
+submit:"ઓર્ડર સબમિટ કરો",
+payment:"પેમેન્ટ કરો",
+upload:"પેમેન્ટ સ્ક્રીનશોટ અપલોડ કરો",
+admin:"એડમિન લોગિન",
+email:"ઈમેલ",
+password:"પાસવર્ડ",
+login:"લોગિન",
+logout:"લોગઆઉટ",
+orders:"બધા ઓર્ડર",
+pending:"પેન્ડિંગ",
+approved:"મંજૂર",
+rejected:"રદ",
+total:"કુલ રકમ",
+success:"ઓર્ડર સફળતાપૂર્વક સબમિટ થયો",
+error:"કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
+chooseLanguage:"ભાષા પસંદ કરો",
+starter:"સ્ટાર્ટર",
+weekly:"વીકલી",
+plus:"પ્લસ",
+premium:"પ્રીમિયમ",
+ultimate:"અલ્ટીમેટ"
 },
-gu:{
-  navPlans:"પ્લાન",navCategories:"કેટેગરી",navDesigns:"ડિઝાઇન",
-  navHow:"કેવી રીતે કામ કરે છે",eyebrow:"🚀 AI વેબસાઇટ બિલ્ડર",
-  heroLead:"તમારા બિઝનેસ, દુકાન અથવા વ્યક્તિગત ઉપયોગ માટે મિનિટોમાં વેબસાઇટ બનાવો.",
-  getOffer:"👑 ઓફર જુઓ →",choosePlan:"તમારો પ્લાન પસંદ કરો",
-  planSub:"પહેલાં પ્લાન, પછી કેટેગરી અને ડિઝાઇન પસંદ કરો.",
-  websiteCategory:"વેબસાઇટ કેટેગરી",categorySub:"તમારા કામ પ્રમાણે કેટેગરી પસંદ કરો.",
-  chooseDesign:"તમારી ડિઝાઇન પસંદ કરો",
-  designSub:"પ્રથમ 5 ડિઝાઇન મફત. છેલ્લી 5 માટે ₹20 વધારાના.",
-  createWeb:"વેબસાઇટ બનાવો →",selectFirst:"પહેલાં પ્લાન, કેટેગરી અને ડિઝાઇન પસંદ કરો.",
-  howTitle:"કેવી રીતે કામ કરે છે",adminPanel:"એડમિન પેનલ",
-  adminSub:"ચુકવણી તપાસ્યા પછી ઓર્ડર મંજૂર અથવા રદ કરો.",
-  adminEmail:"એડમિન ઈમેલ",password:"પાસવર્ડ",adminLogin:"એડમિન લોગિન",
-  orderId:"ઓર્ડર ID",approve:"મંજૂર કરો",reject:"રદ કરો",logout:"લોગઆઉટ",
-  footer:"© ALL INDIA SMART HUB · તમારી ડિજિટલ ઓળખ બનાવો",
-  paymentTitle:"તમારો ઓર્ડર પૂર્ણ કરો",scanQR:"ચુકવણી માટે QR સ્કેન કરો",
-  payInstruction:"QR કોડ સ્કેન કરીને ચુકવણી કરો.",
-  fullName:"પૂરું નામ",mobileNumber:"મોબાઇલ નંબર",
-  utrLabel:"ચુકવણી UTR / રેફરન્સ ID",
-  screenshotLabel:"ચુકવણીનો સ્ક્રીનશોટ (વૈકલ્પિક)",
-  submitOrder:"ઓર્ડર મોકલો",close:"બંધ કરો",
-  selected:"✓ પસંદ કરેલ",included:"સમાવેલ",extra:"વધારાના ₹20",
-  builderAccess:"વેબસાઇટ બનાવવાની સુવિધા",day:"દિવસ",days:"દિવસ",
-  bestValue:"શ્રેષ્ઠ પસંદગી",selectPlan:"પ્લાન પસંદ કરો",
-  chooseCategory:"કેટેગરી પસંદ કરો",chooseDesignText:"ડિઝાઇન પસંદ કરો",
-  steps:["1. તમારો પ્લાન પસંદ કરો","2. કેટેગરી અને ડિઝાઇન પસંદ કરો",
-  "3. QR કોડથી ચુકવણી કરો","4. ઓર્ડરની માહિતી મોકલો"],
-  orderSuccess:"ઓર્ડર મોકલાયો છે. એડમિનની મંજૂરીની રાહ જુઓ.",
-  orderFailed:"ઓર્ડર મોકલી શકાયો નથી. ફરી પ્રયાસ કરો.",
-  networkError:"નેટવર્ક સમસ્યા છે. ઇન્ટરનેટ તપાસો.",
-  invalidMobile:"10 અંકનો સાચો મોબાઇલ નંબર લખો.",
-  invalidUTR:"પેમેન્ટ રેફરન્સ ID લખો.",
-  fillDetails:"કૃપા કરીને જરૂરી માહિતી ભરો.",
-  sending:"ઓર્ડર મોકલાઈ રહ્યો છે..."
+
+hi: {
+home:"होम",
+plans:"प्लान",
+name:"आपका नाम",
+mobile:"मोबाइल नंबर",
+utr:"UTR / ट्रांजैक्शन ID",
+selectPlan:"प्लान चुनें",
+selectCategory:"कैटेगरी चुनें",
+selectDesign:"डिजाइन चुनें",
+other:"अन्य",
+otherEnter:"अपनी कैटेगरी लिखें",
+submit:"ऑर्डर सबमिट करें",
+payment:"पेमेंट करें",
+upload:"पेमेंट स्क्रीनशॉट अपलोड करें",
+admin:"एडमिन लॉगिन",
+email:"ईमेल",
+password:"पासवर्ड",
+login:"लॉगिन",
+logout:"लॉगआउट",
+orders:"सभी ऑर्डर",
+pending:"पेंडिंग",
+approved:"स्वीकृत",
+rejected:"रद्द",
+total:"कुल राशि",
+success:"ऑर्डर सफलतापूर्वक सबमिट हुआ",
+error:"कुछ गलत हुआ। फिर से कोशिश करें।",
+chooseLanguage:"भाषा चुनें",
+starter:"स्टार्टर",
+weekly:"वीकली",
+plus:"प्लस",
+premium:"प्रीमियम",
+ultimate:"अल्टीमेट"
 },
-hi:{
-  navPlans:"प्लान",navCategories:"कैटेगरी",navDesigns:"डिजाइन",
-  navHow:"कैसे काम करता है",eyebrow:"🚀 AI वेबसाइट बिल्डर",
-  heroLead:"अपने बिजनेस, दुकान या व्यक्तिगत उपयोग के लिए मिनटों में वेबसाइट बनाएं।",
-  getOffer:"👑 ऑफर देखें →",choosePlan:"अपना प्लान चुनें",
-  planSub:"पहले प्लान, फिर कैटेगरी और डिजाइन चुनें.",
-  websiteCategory:"वेबसाइट कैटेगरी",categorySub:"अपने काम के अनुसार कैटेगरी चुनें.",
-  chooseDesign:"अपना डिजाइन चुनें",
-  designSub:"पहले 5 डिजाइन शामिल हैं. आखिरी 5 के ₹20 अतिरिक्त.",
-  createWeb:"वेबसाइट बनाएं →",selectFirst:"पहले प्लान, कैटेगरी और डिजाइन चुनें.",
-  howTitle:"कैसे काम करता है",adminPanel:"एडमिन पैनल",
-  adminSub:"भुगतान जांचने के बाद ऑर्डर स्वीकार या अस्वीकार करें.",
-  adminEmail:"एडमिन ईमेल",password:"पासवर्ड",adminLogin:"एडमिन लॉगिन",
-  orderId:"ऑर्डर ID",approve:"स्वीकार करें",reject:"अस्वीकार करें",logout:"लॉगआउट",
-  footer:"© ALL INDIA SMART HUB · अपनी डिजिटल पहचान बनाएं",
-  paymentTitle:"अपना ऑर्डर पूरा करें",scanQR:"भुगतान के लिए QR स्कैन करें",
-  payInstruction:"QR कोड स्कैन करके भुगतान करें.",
-  fullName:"पूरा नाम",mobileNumber:"मोबाइल नंबर",
-  utrLabel:"भुगतान UTR / रेफरेंस ID",
-  screenshotLabel:"भुगतान स्क्रीनशॉट (वैकल्पिक)",
-  submitOrder:"ऑर्डर भेजें",close:"बंद करें",
-  selected:"✓ चुना गया",included:"शामिल",extra:"अतिरिक्त ₹20",
-  builderAccess:"वेबसाइट बनाने की सुविधा",day:"दिन",days:"दिन",
-  bestValue:"सबसे अच्छा विकल्प",selectPlan:"प्लान चुनें",
-  chooseCategory:"कैटेगरी चुनें",chooseDesignText:"डिजाइन चुनें",
-  steps:["1. अपना प्लान चुनें","2. कैटेगरी और डिजाइन चुनें",
-  "3. QR कोड से भुगतान करें","4. ऑर्डर की जानकारी भेजें"],
-  orderSuccess:"ऑर्डर भेज दिया गया है. एडमिन की मंजूरी का इंतजार करें.",
-  orderFailed:"ऑर्डर नहीं भेजा जा सका. फिर कोशिश करें.",
-  networkError:"नेटवर्क समस्या है. इंटरनेट जांचें.",
-  invalidMobile:"10 अंकों का सही मोबाइल नंबर लिखें.",
-  invalidUTR:"भुगतान रेफरेंस ID लिखें.",
-  fillDetails:"कृपया जरूरी जानकारी भरें.",
-  sending:"ऑर्डर भेजा जा रहा है..."
+
+en: {
+home:"Home",
+plans:"Plans",
+name:"Your Name",
+mobile:"Mobile Number",
+utr:"UTR / Transaction ID",
+selectPlan:"Select Plan",
+selectCategory:"Select Category",
+selectDesign:"Select Design",
+other:"Other",
+otherEnter:"Enter your category",
+submit:"Submit Order",
+payment:"Make Payment",
+upload:"Upload Payment Screenshot",
+admin:"Admin Login",
+email:"Email",
+password:"Password",
+login:"Login",
+logout:"Logout",
+orders:"All Orders",
+pending:"Pending",
+approved:"Approved",
+rejected:"Rejected",
+total:"Total Amount",
+success:"Order submitted successfully",
+error:"Something went wrong. Please try again.",
+chooseLanguage:"Choose Language",
+starter:"Starter",
+weekly:"Weekly",
+plus:"Plus",
+premium:"Premium",
+ultimate:"Ultimate"
 }
+
 };
 
-function t(key){
-  return translations[currentLang]?.[key] ??
-         translations.en[key] ?? key;
+// TRANSLATION FUNCTION
+function t(key) {
+return translations[currentLanguage]?.[key]
+|| translations.en[key]
+|| key;
 }
 
-function getTotal(){
-  if(selectedPlan===null || selectedDesign===null) return 0;
-  return plans[selectedPlan].price + designs[selectedDesign].price;
+// CHANGE LANGUAGE
+function changeLanguage(language) {
+
+if (!translations[language]) return;
+
+currentLanguage = language;
+
+localStorage.setItem("smartHubLanguage", language);
+
+document.documentElement.lang = language;
+
+renderLanguage();
+
 }
 
-function renderPlans(){
-  $("planGrid").innerHTML = plans.map((p,i)=>`
-    <article class="card ${selectedPlan===i?"selected":""}">
-      ${p.best?`<span class="pill">${t("bestValue")}</span>`:""}
-      <h3>${p.name}</h3>
-      <div class="price">₹${p.price}</div>
-      <p class="muted">${t("builderAccess")}: ${p.duration} ${t("days")}</p>
-      <button class="btn" onclick="selectPlan(${i})">
-        ${selectedPlan===i?t("selected"):t("selectPlan")}
-      </button>
-    </article>
-  `).join("");
-}
+// APPLY LANGUAGE TO WEBSITE
+function renderLanguage() {
 
-function selectPlan(i){
-  if(!Number.isInteger(i)||!plans[i]) return;
-  selectedPlan=i;
-  renderPlans();
-  updateSelection();
-}
+document.querySelectorAll("[data-i18n]").forEach(element => {
 
-function renderCategories(){
-  $("categoryList").innerHTML = categories.map(c=>`
-    <button class="cat ${selectedCategory===c?"selected":""}"
-      type="button" onclick="selectCategory(${JSON.stringify(c)})">
-      ${c}
-    </button>
-  `).join("");
-}
+const key = element.getAttribute("data-i18n");
 
-function selectCategory(c){
-  if(!categories.includes(c)) return;
-  selectedCategory=c;
-  renderCategories();
-  updateSelection();
-}
+element.textContent = t(key);
 
-function renderDesigns(){
-  $("designGrid").innerHTML = designs.map((d,i)=>`
-    <article class="card ${selectedDesign===i?"selected":""}">
-      <div class="design-preview">${d.icon}</div>
-      <h3>${d.name}</h3>
-      <p class="muted">${d.price===0?t("included"):t("extra")}</p>
-      <button class="btn" onclick="selectDesign(${i})">
-        ${selectedDesign===i?t("selected"):t("chooseDesignText")}
-      </button>
-    </article>
-  `).join("");
-}
-
-function selectDesign(i){
-  if(!Number.isInteger(i)||!designs[i]) return;
-  selectedDesign=i;
-  renderDesigns();
-  updateSelection();
-}
-
-function updateSelection(){
-  const ready=selectedPlan!==null &&
-              selectedCategory!==null &&
-              selectedDesign!==null;
-  $("createWebBtn").disabled=!ready;
-  $("selectionHint").textContent=ready
-    ? `${plans[selectedPlan].name} · ${selectedCategory} · ${designs[selectedDesign].name} · ₹${getTotal()}`
-    : t("selectFirst");
-}
-
-function renderSteps(){
-  $("howSteps").innerHTML=t("steps").map(x=>`<p>${x}</p>`).join("");
-}
-
-function updateWhatsAppLink(){
-  const messages={
-    en:"Hello, I need help with ALL INDIA SMART HUB.",
-    gu:"નમસ્તે, મને ALL INDIA SMART HUB માં મદદ જોઈએ છે.",
-    hi:"नमस्ते, मुझे ALL INDIA SMART HUB में मदद चाहिए."
-  };
-  $("whatsappSupport").href=
-    "https://wa.me/919924633526?text="+
-    encodeURIComponent(messages[currentLang]);
-}
-
-function applyLanguage(){
-  document.documentElement.lang=currentLang;
-  document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const key=el.dataset.i18n;
-    el.textContent=t(key);
-  });
-  renderPlans();
-  renderCategories();
-  renderDesigns();
-  renderSteps();
-  updateSelection();
-  updateWhatsAppLink();
-}
-
-$("languageSelect").addEventListener("change",e=>{
-  if(translations[e.target.value]){
-    currentLang=e.target.value;
-    applyLanguage();
-  }
 });
 
-function createWeb() {
-  if (!selectedPlan) {
-    alert("Please select a plan!");
-    return;
-  }
+document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
 
-  if (!selectedCategory) {
-    alert("Please select a category!");
-    return;
-  }
+const key = element.getAttribute("data-i18n-placeholder");
 
-  if (!selectedDesign) {
-    alert("Please select a design!");
-    return;
-  }
+element.placeholder = t(key);
 
-  const total = getTotal();
+});
 
-  document.getElementById("orderSummary").innerHTML = `
-    <p><b>Plan:</b> ${selectedPlan.name}</p>
-    <p><b>Category:</b> ${selectedCategory}</p>
-    <p><b>Design:</b> ${selectedDesign.name}</p>
-    <p><b>Total:</b> ₹${total}</p>
-  `;
+document.querySelectorAll("[data-i18n-value]").forEach(element => {
 
-  document.getElementById("paymentModal").classList.add("show");
+const key = element.getAttribute("data-i18n-value");
+
+element.value = t(key);
+
+});
+
 }
 
-function closeModal() {
-  document.getElementById("paymentModal").classList.remove("show");
+// LANGUAGE SELECTOR
+function addLanguageSelector() {
+
+const selector = document.getElementById("languageSelect");
+
+if (!selector) return;
+
+selector.value = currentLanguage;
+
+selector.addEventListener("change", function() {
+
+changeLanguage(this.value);
+
+});
+
 }
 
-function showResult(message) {
-  document.getElementById("resultMessage").textContent = message;
-  document.getElementById("resultModal").classList.add("show");
+// PLAN SETTINGS
+const plans = [
+{
+name:"Starter",
+price:99,
+accessDays:1
+},
+{
+name:"Weekly",
+price:199,
+accessDays:1
+},
+{
+name:"Plus",
+price:299,
+accessDays:1
+},
+{
+name:"Premium",
+price:399,
+accessDays:2
+},
+{
+name:"Ultimate",
+price:499,
+accessDays:5
+}
+];
+
+// SELECTED SETTINGS
+let selectedPlan = null;
+let selectedCategory = "";
+let selectedDesign = "";
+
+// SELECT PLAN
+function selectPlan(index) {
+
+selectedPlan = plans[index];
+
+document.querySelectorAll(".plan-card").forEach(card => {
+card.classList.remove("selected");
+});
+
+const cards = document.querySelectorAll(".plan-card");
+
+if (cards[index]) {
+cards[index].classList.add("selected");
 }
 
-function closeResult() {
-  document.getElementById("resultModal").classList.remove("show");
+updateTotal();
+
 }
 
-async function submitOrder(event) {
-  event.preventDefault();
+// SELECT CATEGORY
+function selectCategory(category) {
 
-  if (submitting) return;
+selectedCategory = category;
 
-  const name = document.getElementById("customerName").value.trim();
-  const mobile = document.getElementById("customerContact").value.trim();
-  const utr = document.getElementById("utr").value.trim();
+document.querySelectorAll(".category-btn").forEach(btn => {
+btn.classList.remove("selected");
+});
 
-  if (!name || !mobile || !utr) {
-    alert("Please fill all required fields.");
-    return;
-  }
-
-  if (!/^[0-9]{10}$/.test(mobile)) {
-    alert("Enter a valid 10 digit mobile number.");
-    return;
-  }
-
-  submitting = true;
-  const btn = document.getElementById("submitOrderBtn");
-  btn.disabled = true;
-  btn.textContent = "Submitting...";
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        action: "submit",
-        customer_name: name,
-        customer_contact: mobile,
-        utr: utr,
-        plan: selectedPlan.name,
-        amount: getTotal(),
-        category: selectedCategory,
-        design: selectedDesign.name
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || data.error) {
-      throw new Error(data.error || "Order submission failed");
-    }
-
-    closeModal();
-    showResult("Your order has been submitted. Please wait for admin approval.");
-
-    document.getElementById("customerName").value = "";
-    document.getElementById("customerContact").value = "";
-    document.getElementById("utr").value = "";
-    document.getElementById("paymentScreenshot").value = "";
-
-  } catch (error) {
-    document.getElementById("paymentStatus").textContent =
-      "Error: " + error.message;
-  } finally {
-    submitting = false;
-    btn.disabled = false;
-    btn.textContent = "Submit Payment";
-  }
+if (event?.currentTarget) {
+event.currentTarget.classList.add("selected");
 }
 
-function initWebsite() {
-  renderPlans();
-  renderCategories();
-  renderDesigns();
-  renderSteps();
-  applyLanguage();
-  updateWhatsAppLink();
+const otherBox = document.getElementById("otherCategory");
+
+if (otherBox) {
+otherBox.style.display =
+category === "Other" ? "block" : "none";
 }
 
-initWebsite();
+}
 
-/* PART 4 CONTINUES HERE */
+// SELECT DESIGN
+function selectDesign(design) {
+
+selectedDesign = design;
+
+document.querySelectorAll(".design-card").forEach(card => {
+card.classList.remove("selected");
+});
+
+if (event?.currentTarget) {
+event.currentTarget.classList.add("selected");
+}
+
+}
+
+// TOTAL
+function updateTotal() {
+
+const total = document.getElementById("totalAmount");
+
+if (total) {
+total.textContent = selectedPlan
+? "₹" + selectedPlan.price
+: "₹0";
+}
+
+}
+
+// STATUS MESSAGE
+function showStatus(id, msg) {
+
+const el = document.getElementById(id);
   
+// SUBMIT CUSTOMER ORDER
+async function submitOrder() {
+
+const customer_name =
+document.getElementById("customerName")?.value.trim();
+
+const customer_contact =
+document.getElementById("customerContact")?.value.trim();
+
+const utr =
+document.getElementById("utr")?.value.trim();
+
+const otherCategory =
+document.getElementById("otherCategory")?.value.trim();
+
+const category =
+selectedCategory === "Other"
+? otherCategory
+: selectedCategory;
+
+if (!customer_name || !customer_contact || !utr ||
+!selectedPlan || !category || !selectedDesign) {
+
+showStatus("orderStatus", t("error"));
+return;
+
+}
+
+const button = document.getElementById("submitBtn");
+
+if (button) button.disabled = true;
+
+try {
+
+const response = await fetch(ENDPOINT, {
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+action:"submit",
+
+customer_name:customer_name,
+
+customer_contact:customer_contact,
+
+utr:utr,
+
+plan:selectedPlan.name,
+
+amount:selectedPlan.price,
+
+category:category,
+
+design:selectedDesign
+
+})
+
+});
+
+const result = await response.json();
+
+if (!response.ok || result.error) {
+throw new Error(result.error || "Order failed");
+}
+
+showStatus("orderStatus", t("success"));
+
+} catch(error) {
+
+showStatus("orderStatus", t("error"));
+
+console.error(error);
+
+} finally {
+
+if (button) button.disabled = false;
+
+}
+
+}
+
+
+// ADMIN LOGIN
 async function adminLogin() {
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value;
 
-  if (!email || !password) {
-    alert("Enter admin email and password.");
-    return;
-  }
+const email =
+document.getElementById("adminEmail")?.value.trim();
 
-  try {
-    const { data, error } = await sb.auth.signInWithPassword({
-      email,
-      password
-    });
+const password =
+document.getElementById("adminPassword")?.value;
 
-    if (error) throw error;
-
-    adminSession = data.session;
-
-    document.getElementById("adminStatus").textContent =
-      "Login successful";
-
-    document.getElementById("adminActions").style.display = "block";
-
-  } catch (error) {
-    document.getElementById("adminStatus").textContent =
-      "Login failed: " + error.message;
-  }
+if (!email || !password) {
+showStatus("adminStatus", t("error"));
+return;
 }
 
-async function updateOrder(status) {
-  if (!adminSession) {
-    alert("Admin login required.");
-    return;
-  }
-
-  const orderId = document.getElementById("orderId").value.trim();
-
-  if (!orderId) {
-    alert("Enter Order ID.");
-    return;
-  }
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + adminSession.access_token
-      },
-      body: JSON.stringify({
-        action: "admin_update",
-        order_id: orderId,
-        status: status
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || result.error) {
-      throw new Error(result.error || "Update failed");
-    }
-
-    alert("Order status updated: " + status);
-
-  } catch (error) {
-    alert("Error: " + error.message);
-  }
+if (email.toLowerCase() !== "rammeet65@gmail.com") {
+showStatus("adminStatus", "Owner email not allowed");
+return;
 }
+
+try {
+
+const { data, error } =
+await supabase.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if (error) throw error;
+
+showStatus("adminStatus", "Admin login successful");
+
+loadOrders();
+
+} catch(error) {
+
+showStatus("adminStatus", error.message);
+
+}
+
+}
+
+
+// LOAD ADMIN ORDERS
+async function loadOrders() {
+
+const { data:sessionData } =
+await supabase.auth.getSession();
+
+if (!sessionData.session) return;
+
+const { data, error } = await supabase
+.from("orders")
+.select("*")
+.order("created_at", {ascending:false});
+
+if (error) {
+
+console.error(error);
+
+return;
+
+}
+
+const container =
+document.getElementById("adminOrders");
+
+if (!container) return;
+
+container.innerHTML = "";
+
+data.forEach(order => {
+
+const card = document.createElement("div");
+
+card.className = "admin-order-card";
+
+card.innerHTML = `
+
+<h3>Order #${order.id}</h3>
+
+<p>Plan: ${order.plan || order.service || "-"}</p>
+
+<p>Amount: ₹${order.amount || 0}</p>
+
+<p>Status: ${order.status || "pending"}</p>
+
+<p>Category: ${order.category || "-"}</p>
+
+<p>Design: ${order.design || "-"}</p>
+
+<button onclick="updateOrder(${order.id},'approved')">
+Approve
+</button>
+
+<button onclick="updateOrder(${order.id},'rejected')">
+Reject
+</button>
+
+`;
+
+container.appendChild(card);
+
+});
+
+}
+
+
+// UPDATE ORDER STATUS
+async function updateOrder(orderId, status) {
+
+try {
+
+const { data:sessionData } =
+await supabase.auth.getSession();
+
+const token = sessionData.session?.access_token;
+
+if (!token) {
+showStatus("adminStatus", "Please login first");
+return;
+}
+
+const response = await fetch(ENDPOINT, {
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer " + token
+},
+
+body:JSON.stringify({
+
+action:"admin_update",
+
+order_id:orderId,
+
+status:status
+
+})
+
+});
+
+const result = await response.json();
+
+if (!response.ok || result.error) {
+throw new Error(result.error || "Update failed");
+}
+
+showStatus("adminStatus", "Order updated");
+
+loadOrders();
+
+} catch(error) {
+
+showStatus("adminStatus", error.message);
+
+}
+
+}
+
+
+// ADMIN LOGOUT
 async function adminLogout() {
-  try {
-    await sb.auth.signOut();
-  } finally {
-    adminSession = null;
-    document.getElementById("adminStatus").textContent =
-      "Logged out";
-    document.getElementById("adminActions").style.display = "none";
-  }
-} 
+
+await supabase.auth.signOut();
+
+const container =
+document.getElementById("adminOrders");
+
+if (container) container.innerHTML = "";
+
+showStatus("adminStatus", "Logged out");
+
+}
+
+
+// INITIAL SETUP
+document.addEventListener("DOMContentLoaded", function() {
+
+renderLanguage();
+
+addLanguageSelector();
+
+});
+
 </script>
 </body>
 </html>
+  
