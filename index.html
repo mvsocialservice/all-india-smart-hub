@@ -32,11 +32,7 @@ h1 span{background:linear-gradient(90deg,#fff,#c06bff,#9c22ff);-webkit-backgroun
 .section h2{text-align:center;font-size:clamp(25px,4vw,36px)}
 .sub{text-align:center;color:var(--muted);line-height:1.6;margin:0 auto 22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}
-.card{background:linear-gradient(145deg,#19132d,#0e0a1b);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 10px 30px #0006;cursor:pointer}
-
-.card:hover{
-border-color:#e3a3ff;
-}
+.card{background:linear-gradient(145deg,#19132d,#0e0a1b);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 10px 30px #0006;cu
 
 .card.selected{
 border:2px solid #22e58b;
@@ -44,6 +40,20 @@ background:linear-gradient(145deg,#173d30,#151027);
 box-shadow:0 0 22px #22e58b88;
 position:relative;
 }
+
+.card.selected::before{
+content:"✓ SELECTED";
+position:absolute;
+top:8px;
+right:8px;
+background:#16a34a;
+color:white;
+font-size:11px;
+font-weight:bold;
+padding:6px 10px;
+border-radius:20px;
+}
+      
 
 .card.selected::after{
 content:"✓ પસંદ થયું";
