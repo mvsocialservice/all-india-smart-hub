@@ -1,774 +1,947 @@
+
 <!DOCTYPE html>
 <html lang="gu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALL INDIA SMART HUB</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090611">
+<title>ALL INDIA SMART HUB | AI Website Builder</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#080611;color:#fff}
-header{padding:22px 15px;text-align:center;background:linear-gradient(120deg,#160b35,#421080,#170b35);border-bottom:1px solid #9b55ff}
-header h1{font-size:26px;color:#d9b7ff}
-header p{color:#c9b5e8;margin-top:7px}
-nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px;background:#100b1d}
-button{border:0;padding:12px 17px;border-radius:9px;background:linear-gradient(90deg,#762bce,#a34dff);color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-select,input{width:100%;padding:13px;margin-top:7px;border:1px solid #65428d;border-radius:8px;background:#171023;color:white}
-option{background:#171023}
-.container{width:min(1100px,94%);margin:25px auto}
-.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#1b1030,#32105c);border:1px solid #63369b;border-radius:18px}
-.hero h2{font-size:30px;color:#e2c8ff;margin-bottom:12px}
-.hero p{color:#d1c0e5;line-height:1.7}
-.section-title{text-align:center;color:#d9b7ff;margin:30px 0 18px;font-size:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:#151020;border:1px solid #49316b;border-radius:14px;padding:20px}
-.card h3{color:#d9b7ff;margin-bottom:12px}
-.price{font-size:27px;font-weight:bold;color:#c78aff;margin:12px 0}
-.card p{color:#c8bdd8;line-height:1.7}
-.card button{width:100%;margin-top:15px}
-.selected{border:2px solid #bd7aff;box-shadow:0 0 16px #782acb}
-.field{margin:15px 0}
-.field label{display:block;color:#ddc8f6;font-weight:bold}
-.note{font-size:13px;color:#b9a6d1;margin-top:8px;line-height:1.6}
-.status{margin-top:15px;padding:12px;border-radius:8px;background:#211532;color:#e5d5ff;display:none;overflow-wrap:anywhere}
+:root{--bg:#080511;--panel:#151027;--line:#63329a;--purple:#9b24ff;--pink:#ed55ff;--muted:#c9bdd9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#28104b,transparent 36%),#080511;color:#fff;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#090611ed;backdrop-filter:blur(14px);border-bottom:1px solid #63329a;padding:12px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:18px}
+.brand span{display:block;color:#d45bff;font-size:22px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#eee;text-decoration:none;padding:8px 10px;border-radius:20px;font-size:13px}
+nav a:hover{background:#7b13ce}
+.wrap{max-width:1200px;margin:auto;padding:0 18px}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:25px;padding:55px 0 35px;min-height:370px}
+.eyebrow,.pill{display:inline-block;background:#53109a;border:1px solid #b85bff;border-radius:25px;padding:7px 12px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(38px,6vw,68px);line-height:1;margin:18px 0}
+h1 span,.grad{background:linear-gradient(90deg,#fff,#c06bff,#9c22ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#eee;line-height:1.7}
+.hero-art{min-height:250px;display:grid;place-items:center;position:relative}
+.devices{font-size:clamp(70px,10vw,120px);filter:drop-shadow(0 0 25px #982cff);text-align:center}
+.device-caption{color:#d7b7ff;text-align:center;font-weight:bold}
+.btn{border:1px solid #c16bff;border-radius:30px;padding:12px 20px;background:linear-gradient(100deg,#7900e8,#b300ff);color:white;font-weight:bold;cursor:pointer}
+.btn.secondary{background:#1b1230}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.section{padding:30px 0}
+.section h2{text-align:center;font-size:clamp(25px,4vw,36px);margin:5px 0 8px}
+.sub{text-align:center;color:var(--muted);line-height:1.6;margin:0 auto 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#19132d,#0e0a1b);border:1px solid #63329a;border-radius:17px;padding:18px;box-shadow:0 10px 30px #0006;cursor:pointer;transition:.2s}
+.card:hover,.card.selected{border-color:#e3a3ff;box-shadow:0 0 0 2px #a855f766,0 0 20px #9d24ff55;transform:translateY(-2px)}
+.card h3{margin:8px 0}
+.price{font-size:32px;font-weight:900;color:#fff;margin:12px 0;text-shadow:0 0 12px #9c37ff}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.card .btn{width:100%;margin-top:10px}
+.design-preview{height:105px;border-radius:11px;margin-bottom:12px;display:grid;place-items:center;font-size:35px;background:radial-gradient(circle at 50% 30%,#8e24ff,#21103c 65%,#090611);border:1px solid #7734ad}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.cat{padding:14px;text-align:center;border:1px solid #49256b;border-radius:12px;background:#151027;color:#fff;cursor:pointer}
+.cat.selected{border-color:#e3a3ff;background:linear-gradient(120deg,#57208a,#28133f);box-shadow:0 0 0 2px #a855f766,0 0 18px #9d24ff55;color:#fff;font-weight:bold}
+.notice{border:1px solid #694a89;background:#1a102a;border-radius:12px;padding:14px;color:#e5d8f2;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:28px;color:#b3a2c9;border-top:1px solid #49256b;margin-top:35px}
+.modal{display:none;position:fixed;inset:0;z-index:30;background:#000d;overflow:auto;padding:18px}
+.modal.show{display:flex;align-items:center;justify-content:center}
+.modalbox{width:min(520px,100%);background:linear-gradient(145deg,#211333,#10091e);border:1px solid #a34cff;border-radius:18px;padding:20px;max-height:95vh;overflow:auto}
+.modalbox h2{margin-top:0}
+.close{float:right;border:0;border-radius:50%;background:#39204e;color:white;width:34px;height:34px;font-size:20px;cursor:pointer}
+.qr{display:block;width:min(290px,100%);margin:14px auto;border-radius:10px;background:#fff}
+.field{width:100%;padding:12px;border-radius:9px;border:1px solid #60447a;background:#0d0915;color:#fff;margin:6px 0 12px}
+.status{padding:12px;background:#211536;border-radius:9px;margin-top:12px;font-size:13px;line-height:1.5}
 .hidden{display:none!important}
-.design-option,.category-option{padding:12px;border:1px solid #63428a;border-radius:9px;background:#1a1228;cursor:pointer;text-align:center}
-.design-option.selected,.category-option.selected{border:2px solid #c58aff;background:#321a4b}
-footer{text-align:center;padding:25px;color:#b9a5ce;border-top:1px solid #38234e;margin-top:40px}
-a{color:#d8b4ff}
-.qr{width:220px;max-width:100%;display:block;margin:15px auto;border-radius:12px;background:white;padding:8px}
-.order{padding:15px;margin:12px 0;background:#1a1228;border:1px solid #65428d;border-radius:10px;overflow-wrap:anywhere}
-.order button{margin:8px 5px 0 0}
+@media(max-width:720px){
+header{padding:10px 14px}
+.hero{grid-template-columns:1fr;padding:35px 0 20px;gap:0}
+.hero-art{min-height:150px}
+.devices{font-size:75px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:13px}
+}
+@media(max-width:390px){
+.grid{grid-template-columns:1fr}
+nav a{font-size:12px;padding:7px}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>ALL INDIA SMART HUB</h1>
-<p id="subtitle">તમારી પોતાની વેબસાઇટ બનાવવાની સરળ સેવા</p>
+  <div class="brand">👑 ALL INDIA <span>SMART HUB</span></div>
+  <nav>
+    <a href="#plans">Plans</a>
+    <a href="#categories">Categories</a>
+    <a href="#designs">Designs</a>
+    <a href="#how">How it works</a>
+    <select id="languageSelect" class="field" style="width:auto;margin:0;padding:8px">
+      <option value="gu">ગુજરાતી</option>
+      <option value="hi">हिन्दी</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
 </header>
 
-<nav>
-<button onclick="goTo('home')" id="navHome">Home</button>
-<button onclick="goTo('plans')" id="navPlans">Plans</button>
-<button onclick="goTo('create')" id="navCreate">Create Website</button>
-<button onclick="goTo('adminLogin')" id="navAdmin">Admin</button>
+<main class="wrap">
 
-<select id="language" onchange="changeLanguage()" style="width:auto;margin:0">
-<option value="gu">ગુજરાતી</option>
-<option value="en">English</option>
-</select>
-</nav>
-
-<main class="container">
-
-<section id="home">
-<div class="hero">
-<h2 id="heroTitle">તમારો ડિજિટલ બિઝનેસ શરૂ કરો</h2>
-<p id="heroText">તમારી જરૂરિયાત મુજબ પ્રોફેશનલ વેબસાઇટ બનાવો. સરળ પ્લાન પસંદ કરો અને ઓર્ડર મોકલો.</p>
-<br>
-<button onclick="goTo('plans')" id="heroButton">પ્લાન જુઓ</button>
-</div>
-
-<h2 class="section-title" id="featuresTitle">અમારી સુવિધાઓ</h2>
-
-<div class="grid">
-<div class="card">
-<h3>Website Design</h3>
-<p id="feature1">આકર્ષક અને આધુનિક વેબસાઇટ ડિઝાઇન.</p>
-</div>
-
-<div class="card">
-<h3>Mobile Friendly</h3>
-<p id="feature2">મોબાઇલ અને કમ્પ્યુટર બંનેમાં ઉપયોગી.</p>
-</div>
-
-<div class="card">
-<h3>Easy Process</h3>
-<p id="feature3">પ્લાન પસંદ કરો અને ઓર્ડર મોકલો.</p>
-</div>
-</div>
+<section class="hero">
+  <div>
+    <div class="eyebrow">🚀 AI WEBSITE BUILDER</div>
+    <h1>ALL INDIA<br><span>SMART HUB</span></h1>
+    <p class="lead" data-i18n="heroText">
+      મિનિટોમાં તમારી પોતાની પ્રીમિયમ વેબસાઇટ બનાવો.
+    </p>
+    <button class="btn" onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})">
+      👑 Get Started →
+    </button>
+  </div>
+  <div class="hero-art">
+    <div>
+      <div class="devices">💻　📱</div>
+      <div class="device-caption">BUILD · PROMOTE · GROW</div>
+    </div>
+  </div>
 </section>
 
-<section id="plans" class="hidden">
-<h2 class="section-title" id="plansTitle">અમારા પ્લાન</h2>
-<div class="grid" id="plansGrid"></div>
+<section class="section" id="plans">
+  <h2 data-i18n="choosePlan">તમારો પ્લાન પસંદ કરો</h2>
+  <p class="sub" data-i18n="planSub">તમારી જરૂરિયાત મુજબ પ્લાન પસંદ કરો.</p>
+  <div class="grid" id="planGrid"></div>
 </section>
 
-<section id="create" class="hidden">
-<h2 class="section-title" id="createTitle">તમારી વેબસાઇટ બનાવો</h2>
-
-<div class="card">
-
-<h3 id="planHeading">1. પ્લાન પસંદ કરો</h3>
-<div class="grid" id="planChoices"></div>
-
-<h3 style="margin-top:25px" id="categoryHeading">2. કેટેગરી પસંદ કરો</h3>
-<div class="grid" id="categoryChoices"></div>
-
-<div class="field hidden" id="otherCategoryBox">
-<label id="otherCategoryLabel">તમારી કેટેગરી લખો</label>
-<input id="otherCategory" placeholder="તમારી કેટેગરી લખો">
-</div>
-
-<h3 style="margin-top:25px" id="designHeading">3. ડિઝાઇન પસંદ કરો</h3>
-<div class="grid" id="designChoices"></div>
-
-<div class="field">
-<label id="nameLabel">તમારું નામ</label>
-<input id="customerName" placeholder="તમારું નામ">
-</div>
-
-<div class="field">
-<label id="contactLabel">મોબાઇલ નંબર</label>
-<input id="customerContact" type="tel" placeholder="મોબાઇલ નંબર">
-</div>
-
-<div class="field">
-<label id="utrLabel">Payment UTR / Reference ID</label>
-<input id="utr" placeholder="Payment Reference ID">
-</div>
-
-<div class="field">
-<label id="qrLabel">Payment QR Code</label>
-<img class="qr" src="payment-qr.png" alt="Payment QR Code">
-<p class="note" id="qrNote">QR કોડ સ્કેન કરીને ચુકવણી કરો અને પછી UTR નંબર દાખલ કરો.</p>
-</div>
-
-<div class="field">
-<label id="screenshotLabel">Payment Screenshot (વૈકલ્પિક)</label>
-<input id="paymentScreenshot" type="file" accept="image/*">
-<p class="note" id="screenshotNote">આ ફાઇલ હાલ આપમેળે અપલોડ થતી નથી. UTR નંબર જરૂર દાખલ કરો.</p>
-</div>
-
-<div class="card">
-<h3 id="totalHeading">ઓર્ડરની વિગતો</h3>
-<p id="selectedPlanText">Plan: -</p>
-<p id="selectedCategoryText">Category: -</p>
-<p id="selectedDesignText">Design: -</p>
-<p class="price" id="totalPrice">₹0</p>
-</div>
-
-<br>
-<button style="width:100%" onclick="submitOrder()" id="submitButton">ઓર્ડર મોકલો</button>
-<div class="status" id="paymentStatus"></div>
-
-</div>
+<section class="section" id="categories">
+  <h2 data-i18n="chooseCategory">વેબસાઇટ કેટેગરી પસંદ કરો</h2>
+  <p class="sub" data-i18n="categorySub">તમારા બિઝનેસ મુજબ કેટેગરી પસંદ કરો.</p>
+  <div class="categories" id="categoryList"></div>
+  <input id="customCategory" class="field hidden" maxlength="60"
+         placeholder="તમારી કેટેગરી લખો">
 </section>
 
-<section id="adminLogin" class="hidden">
-<h2 class="section-title">Owner / Admin Login</h2>
-
-<div class="card" style="max-width:450px;margin:auto">
-<div class="field">
-<label>Email</label>
-<input id="adminEmail" type="email" placeholder="Owner email">
-</div>
-
-<div class="field">
-<label>Password</label>
-<input id="adminPassword" type="password" placeholder="Password">
-</div>
-
-<button style="width:100%" onclick="adminLogin()">Login</button>
-<div class="status" id="adminLoginStatus"></div>
-</div>
+<section class="section" id="designs">
+  <h2 data-i18n="chooseDesign">તમારી ડિઝાઇન પસંદ કરો</h2>
+  <p class="sub" data-i18n="designSub">
+    પ્રથમ 5 ડિઝાઇન મફત. છેલ્લી 5 ડિઝાઇન માટે ₹20 વધારાના.
+  </p>
+  <div class="grid" id="designGrid"></div>
+  <div style="text-align:center;margin-top:20px">
+    <button class="btn" id="createWebBtn" onclick="createWeb()" disabled>
+      Create a Web →
+    </button>
+    <p class="muted" id="selectionHint">પહેલાં પ્લાન અને ડિઝાઇન પસંદ કરો.</p>
+  </div>
 </section>
 
-<section id="adminPanel" class="hidden">
-<div class="card">
-<h2>Admin Panel</h2>
-<p id="adminWelcome"></p>
-<br>
-<button onclick="loadOrders()">Refresh Orders</button>
-<button onclick="adminLogout()">Logout</button>
-<div id="ordersList"></div>
-<div class="status" id="adminStatus"></div>
-</div>
+<section class="section" id="how">
+  <h2 data-i18n="howTitle">કેવી રીતે કામ કરે છે?</h2>
+  <div class="notice" data-i18n="howText">
+    1. પ્લાન પસંદ કરો. 2. કેટેગરી પસંદ કરો.
+    3. ડિઝાઇન પસંદ કરો. 4. QR દ્વારા ચુકવણી કરો.
+    Admin ચકાસણી પછી ઓર્ડર મંજૂર થશે.
+  </div>
+  <p class="notice" style="margin-top:12px" data-i18n="dailyLimit">
+    દરેક ગ્રાહક દરરોજ એક જ વેબસાઇટ બનાવી શકશે.
+  </p>
+</section>
+
+<section class="section" id="admin">
+  <h2>Owner / Admin Panel</h2>
+  <p class="sub">Owner માટે સુરક્ષિત Login</p>
+  <div class="modalbox" style="margin:15px auto">
+    <label for="adminEmail">Admin Email</label>
+    <input class="field" id="adminEmail" type="email"
+           placeholder="Admin email">
+
+    <label for="adminPassword">Password</label>
+    <input class="field" id="adminPassword" type="password"
+           placeholder="Password">
+
+    <button class="btn" style="width:100%" onclick="adminLogin()">
+      Admin Login
+    </button>
+
+    <div class="status" id="adminStatus">Admin login બાકી છે.</div>
+
+    <div id="adminActions" class="hidden">
+      <label for="orderId">Order ID</label>
+      <input class="field" id="orderId" type="number" min="1"
+             placeholder="Order ID">
+
+      <div class="grid">
+        <button class="btn" onclick="updateOrder('approve')">Approve</button>
+        <button class="btn secondary" onclick="updateOrder('reject')">Reject</button>
+      </div>
+
+      <button class="btn secondary" style="width:100%;margin-top:10px"
+              onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
 </section>
 
 </main>
 
 <footer>
-<p>© 2026 ALL INDIA SMART HUB</p>
-<p>Support: <a href="https://wa.me/919924633526" target="_blank">WhatsApp Support</a></p>
+  © 2026 ALL INDIA SMART HUB · Build Your Digital Presence
 </footer>
 
-/* ===============================
-   ALL INDIA SMART HUB
-   PART 2/3 — 3 LANGUAGE SYSTEM
-   Gujarati + Hindi + English
-================================ */
+<div class="modal" id="paymentModal" role="dialog" aria-modal="true">
+  <div class="modalbox">
+    <button class="close" onclick="closePayment()">×</button>
+    <h2>Payment QR</h2>
+    <p class="muted" id="paymentSummary"></p>
 
-// SUPABASE SETTINGS
+    <div class="notice">
+      Payment QR અહીં બતાવવામાં આવશે.
+    </div>
+
+    <label for="customerName">તમારું નામ</label>
+    <input class="field" id="customerName" maxlength="80"
+           placeholder="તમારું નામ">
+
+    <label for="instagram">Instagram / સંપર્ક (વૈકલ્પિક)</label>
+    <input class="field" id="instagram" maxlength="100"
+           placeholder="@username અથવા સંપર્ક">
+
+    <label for="utr">Payment UTR / Reference ID</label>
+    <input class="field" id="utr" maxlength="100"
+           placeholder="Transaction Reference ID">
+
+    <button class="btn" id="submitOrderBtn" style="width:100%"
+            onclick="submitOrder()">
+      Payment વિગતો મોકલો
+    </button>
+
+    <div class="status" id="paymentStatus">
+      ચુકવણીની વિગતો મોકલ્યા પછી Admin તેની ચકાસણી કરશે.
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+/* SUPABASE CONFIG */
 const SUPABASE_URL = "https://ezedznmmzhojcrickrat.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_lVbh0bnFJo22xYHV8cPy2A_orr9mjvd";
+const API_URL = SUPABASE_URL + "/functions/v1/hyper-endpoint";
 
-const ENDPOINT = SUPABASE_URL + "/functions/v1/hyper-endpoint";
+const ADMIN_EMAIL = "rammeet65@gmail.com";
+const WHATSAPP_SUPPORT = "919924633526";
 
-// LANGUAGE SETTINGS
-let currentLanguage = localStorage.getItem("smartHubLanguage") || "gu";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const translations = {
+/* HELPER */
+const $ = id => document.getElementById(id);
 
-gu: {
-home:"હોમ",
-plans:"પ્લાન",
-name:"તમારું નામ",
-mobile:"મોબાઇલ નંબર",
-utr:"UTR / Transaction ID",
-selectPlan:"પ્લાન પસંદ કરો",
-selectCategory:"કેટેગરી પસંદ કરો",
-selectDesign:"ડિઝાઇન પસંદ કરો",
-other:"અન્ય",
-otherEnter:"તમારી કેટેગરી લખો",
-submit:"ઓર્ડર સબમિટ કરો",
-payment:"પેમેન્ટ કરો",
-upload:"પેમેન્ટ સ્ક્રીનશોટ અપલોડ કરો",
-admin:"એડમિન લોગિન",
-email:"ઈમેલ",
-password:"પાસવર્ડ",
-login:"લોગિન",
-logout:"લોગઆઉટ",
-orders:"બધા ઓર્ડર",
-pending:"પેન્ડિંગ",
-approved:"મંજૂર",
-rejected:"રદ",
-total:"કુલ રકમ",
-success:"ઓર્ડર સફળતાપૂર્વક સબમિટ થયો",
-error:"કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
-chooseLanguage:"ભાષા પસંદ કરો",
-starter:"સ્ટાર્ટર",
-weekly:"વીકલી",
-plus:"પ્લસ",
-premium:"પ્રીમિયમ",
-ultimate:"અલ્ટીમેટ"
-},
+let currentLanguage = "gu";
+let selectedPlan = null;
+let selectedDesign = null;
+let selectedCategory = "";
+let currentAmount = 0;
+let adminSession = null;
 
-hi: {
-home:"होम",
-plans:"प्लान",
-name:"आपका नाम",
-mobile:"मोबाइल नंबर",
-utr:"UTR / ट्रांजैक्शन ID",
-selectPlan:"प्लान चुनें",
-selectCategory:"कैटेगरी चुनें",
-selectDesign:"डिजाइन चुनें",
-other:"अन्य",
-otherEnter:"अपनी कैटेगरी लिखें",
-submit:"ऑर्डर सबमिट करें",
-payment:"पेमेंट करें",
-upload:"पेमेंट स्क्रीनशॉट अपलोड करें",
-admin:"एडमिन लॉगिन",
-email:"ईमेल",
-password:"पासवर्ड",
-login:"लॉगिन",
-logout:"लॉगआउट",
-orders:"सभी ऑर्डर",
-pending:"पेंडिंग",
-approved:"स्वीकृत",
-rejected:"रद्द",
-total:"कुल राशि",
-success:"ऑर्डर सफलतापूर्वक सबमिट हुआ",
-error:"कुछ गलत हुआ। फिर से कोशिश करें।",
-chooseLanguage:"भाषा चुनें",
-starter:"स्टार्टर",
-weekly:"वीकली",
-plus:"प्लस",
-premium:"प्रीमियम",
-ultimate:"अल्टीमेट"
-},
-
-en: {
-home:"Home",
-plans:"Plans",
-name:"Your Name",
-mobile:"Mobile Number",
-utr:"UTR / Transaction ID",
-selectPlan:"Select Plan",
-selectCategory:"Select Category",
-selectDesign:"Select Design",
-other:"Other",
-otherEnter:"Enter your category",
-submit:"Submit Order",
-payment:"Make Payment",
-upload:"Upload Payment Screenshot",
-admin:"Admin Login",
-email:"Email",
-password:"Password",
-login:"Login",
-logout:"Logout",
-orders:"All Orders",
-pending:"Pending",
-approved:"Approved",
-rejected:"Rejected",
-total:"Total Amount",
-success:"Order submitted successfully",
-error:"Something went wrong. Please try again.",
-chooseLanguage:"Choose Language",
-starter:"Starter",
-weekly:"Weekly",
-plus:"Plus",
-premium:"Premium",
-ultimate:"Ultimate"
-}
-
-};
-
-// TRANSLATION FUNCTION
-function t(key) {
-return translations[currentLanguage]?.[key]
-|| translations.en[key]
-|| key;
-}
-
-// CHANGE LANGUAGE
-function changeLanguage(language) {
-
-if (!translations[language]) return;
-
-currentLanguage = language;
-
-localStorage.setItem("smartHubLanguage", language);
-
-document.documentElement.lang = language;
-
-renderLanguage();
-
-}
-
-// APPLY LANGUAGE TO WEBSITE
-function renderLanguage() {
-
-document.querySelectorAll("[data-i18n]").forEach(element => {
-
-const key = element.getAttribute("data-i18n");
-
-element.textContent = t(key);
-
-});
-
-document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-
-const key = element.getAttribute("data-i18n-placeholder");
-
-element.placeholder = t(key);
-
-});
-
-document.querySelectorAll("[data-i18n-value]").forEach(element => {
-
-const key = element.getAttribute("data-i18n-value");
-
-element.value = t(key);
-
-});
-
-}
-
-// LANGUAGE SELECTOR
-function addLanguageSelector() {
-
-const selector = document.getElementById("languageSelect");
-
-if (!selector) return;
-
-selector.value = currentLanguage;
-
-selector.addEventListener("change", function() {
-
-changeLanguage(this.value);
-
-});
-
-}
-
-// PLAN SETTINGS
+/* PLANS */
 const plans = [
-{
-name:"Starter",
-price:99,
-accessDays:1
-},
-{
-name:"Weekly",
-price:199,
-accessDays:1
-},
-{
-name:"Plus",
-price:299,
-accessDays:1
-},
-{
-name:"Premium",
-price:399,
-accessDays:2
-},
-{
-name:"Ultimate",
-price:499,
-accessDays:5
-}
+  {
+    id: "starter",
+    name: "Starter",
+    price: 99,
+    duration: "1 દિવસ",
+    description: "શરૂઆત માટે"
+  },
+  {
+    id: "weekly",
+    name: "Weekly",
+    price: 199,
+    duration: "1 દિવસ",
+    description: "વધુ સુવિધાઓ"
+  },
+  {
+    id: "plus",
+    name: "Plus",
+    price: 299,
+    duration: "1 દિવસ",
+    description: "પ્રીમિયમ ડિઝાઇન"
+  },
+  {
+    id: "premium",
+    name: "Premium",
+    price: 399,
+    duration: "2 દિવસ",
+    description: "વધુ વેબસાઇટ સુવિધાઓ"
+  },
+  {
+    id: "ultimate",
+    name: "Ultimate",
+    price: 499,
+    duration: "5 દિવસ",
+    description: "અલ્ટિમેટ અનુભવ"
+  }
 ];
 
-// SELECTED SETTINGS
-let selectedPlan = null;
-let selectedCategory = "";
-let selectedDesign = "";
+/* WEBSITE DESIGNS */
+const designs = [
+  { id: 1, name: "Business Website", free: true },
+  { id: 2, name: "Portfolio Website", free: true },
+  { id: 3, name: "Shopping Website", free: true },
+  { id: 4, name: "Blog Website", free: true },
+  { id: 5, name: "Landing Page", free: true },
+  { id: 6, name: "Restaurant Website", free: false },
+  { id: 7, name: "Education Website", free: false },
+  { id: 8, name: "Travel Website", free: false },
+  { id: 9, name: "Real Estate Website", free: false },
+  { id: 10, name: "Custom Website", free: false }
+];
 
-// SELECT PLAN
-function selectPlan(index) {
+/* CATEGORIES */
+const categories = [
+  "Business",
+  "Shopping",
+  "Education",
+  "Technology",
+  "Food & Restaurant",
+  "Travel",
+  "Photography",
+  "Personal Portfolio",
+  "Blog",
+  "Other"
+];
 
-selectedPlan = plans[index];
+/* LANGUAGE TEXT */
+const translations = {
+  gu: {
+    choosePlan: "તમારો પ્લાન પસંદ કરો",
+    chooseCategory: "વેબસાઇટ કેટેગરી પસંદ કરો",
+    chooseDesign: "તમારી ડિઝાઇન પસંદ કરો",
+    free: "ફ્રી",
+    unlock: "Unlock Plan",
+    selected: "પસંદ કરેલ",
+    create: "વેબસાઇટ બનાવો",
+    extra: "વધારાના ₹20",
+    other: "બીજી કેટેગરી લખો",
+    required: "પહેલાં પ્લાન, કેટેગરી અને ડિઝાઇન પસંદ કરો."
+  },
+  hi: {
+    choosePlan: "अपना प्लान चुनें",
+    chooseCategory: "वेबसाइट कैटेगरी चुनें",
+    chooseDesign: "अपना डिजाइन चुनें",
+    free: "फ्री",
+    unlock: "Unlock Plan",
+    selected: "चुना गया",
+    create: "वेबसाइट बनाएं",
+    extra: "अतिरिक्त ₹20",
+    other: "दूसरी कैटेगरी लिखें",
+    required: "पहले प्लान, कैटेगरी और डिजाइन चुनें।"
+  },
+  en: {
+    choosePlan: "Choose Your Plan",
+    chooseCategory: "Choose Website Category",
+    chooseDesign: "Choose Your Design",
+    free: "FREE",
+    unlock: "Unlock Plan",
+    selected: "Selected",
+    create: "Create Website",
+    extra: "Extra ₹20",
+    other: "Enter Other Category",
+    required: "First select a plan, category and design."
+  }
+};
 
-document.querySelectorAll(".plan-card").forEach(card => {
-card.classList.remove("selected");
+function tr(key) {
+  return translations[currentLanguage]?.[key] || translations.gu[key] || key;
+}
+
+/* LANGUAGE CHANGE */
+function changeLanguage(language) {
+  if (!translations[language]) return;
+
+  currentLanguage = language;
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.getAttribute("data-i18n");
+    if (translations[language][key]) {
+      element.textContent = translations[language][key];
+    }
+  });
+
+  renderPlans();
+  renderCategories();
+  renderDesigns();
+  updateCreateButton();
+}
+
+/* PLAN RENDER */
+function renderPlans() {
+  const container = $("planGrid");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  plans.forEach(plan => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    if (selectedPlan === plan.id) {
+      card.style.border = "2px solid #b36aff";
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = plan.name;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = "₹" + plan.price;
+
+    const duration = document.createElement("p");
+    duration.className = "muted";
+    duration.textContent = "Access: " + plan.duration;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = plan.description;
+
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent =
+      selectedPlan === plan.id ? tr("selected") : tr("unlock");
+
+    button.addEventListener("click", () => {
+      selectedPlan = plan.id;
+      renderPlans();
+      updateCreateButton();
+    });
+
+    card.append(heading, price, duration, description, button);
+    container.appendChild(card);
+  });
+}
+
+/* CATEGORY RENDER */
+function renderCategories() {
+  const container = $("categoryList");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "cat";
+    button.textContent = category;
+
+    if (selectedCategory === category) {
+      button.style.border = "2px solid #b36aff";
+    }
+
+    button.addEventListener("click", () => {
+      selectedCategory = category;
+
+      const customInput = $("customCategory");
+
+      if (customInput) {
+        customInput.classList.toggle(
+          "hidden",
+          category !== "Other"
+        );
+
+        if (category !== "Other") {
+          customInput.value = "";
+        }
+      }
+
+      renderCategories();
+      updateCreateButton();
+    });
+
+    container.appendChild(button);
+  });
+}
+
+/* DESIGN RENDER */
+function renderDesigns() {
+  const container = $("designGrid");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  designs.forEach(design => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    if (selectedDesign === design.id) {
+      card.style.border = "2px solid #b36aff";
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = design.name;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = design.free ? tr("free") : tr("extra");
+
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent =
+      selectedDesign === design.id ? tr("selected") : "Select";
+
+    button.addEventListener("click", () => {
+      selectedDesign = design.id;
+      renderDesigns();
+      updateCreateButton();
+    });
+
+    card.append(heading, price, button);
+    container.appendChild(card);
+  });
+}
+
+/* TOTAL AMOUNT */
+function calculateAmount() {
+  const plan = plans.find(item => item.id === selectedPlan);
+  const design = designs.find(item => item.id === selectedDesign);
+
+  if (!plan || !design) return 0;
+
+  return plan.price + (design.free ? 0 : 20);
+}
+
+/* CREATE BUTTON */
+function updateCreateButton() {
+  const button = $("createWebBtn");
+  const hint = $("selectionHint");
+
+  const ready =
+    Boolean(selectedPlan) &&
+    Boolean(selectedCategory) &&
+    Boolean(selectedDesign);
+
+  if (button) {
+    button.disabled = !ready;
+    button.textContent = tr("create");
+    button.style.opacity = ready ? "1" : "0.55";
+  }
+
+  if (hint) {
+    hint.textContent = ready ? "" : tr("required");
+  }
+}
+
+/* OPEN PAYMENT */
+function createWeb() {
+  const plan = plans.find(item => item.id === selectedPlan);
+  const design = designs.find(item => item.id === selectedDesign);
+
+  if (!plan || !design || !selectedCategory) {
+    alert(tr("required"));
+    return;
+  }
+
+  if (selectedCategory === "Other") {
+    const custom = $("customCategory")?.value.trim();
+
+    if (!custom) {
+      alert("કૃપા કરીને કેટેગરી લખો.");
+      $("customCategory")?.focus();
+      return;
+    }
+
+    selectedCategory = custom;
+  }
+
+  currentAmount = calculateAmount();
+
+  const summary = $("paymentSummary");
+
+  if (summary) {
+    summary.textContent =
+      "Plan: " + plan.name +
+      " | Design: " + design.name +
+      " | Category: " + selectedCategory +
+      " | Total: ₹" + currentAmount;
+  }
+
+  const modal = $("paymentModal");
+
+  if (modal) {
+    modal.classList.add("show");
+  }
+}
+</script>
+
+;
+}
+
+// Category selection
+function selectCategory(c){
+  if(!categories.includes(c)) return;
+  selectedCategory=c;
+  renderCategories();
+  updateSelection();
+}
+
+// Add Other category input
+if(!$("otherCategory")){
+  $("categoryList").insertAdjacentHTML("afterend",`
+    <div id="otherCategoryBox" class="hidden" style="margin-top:15px">
+      <label for="otherCategory">${t("otherLabel")}</label>
+      <input class="field" id="otherCategory"
+        maxlength="80" placeholder="${t("otherPlaceholder")}">
+    </div>
+  `);
+}
+
+function getCategoryValue(){
+  if(selectedCategory==="Other"){
+    return $("otherCategory")?.value.trim() || "";
+  }
+  return selectedCategory || "";
+}
+
+// Render categories
+function renderCategories(){
+  $("categoryList").innerHTML=categories.map(c=>`
+    <button class="cat ${selectedCategory===c?"selected":""}"
+      type="button"
+      onclick="selectCategory(${JSON.stringify(c)})">
+      ${selectedCategory===c?"✓ ":""}${c}
+    </button>
+  `).join("");
+
+  $("otherCategoryBox").classList.toggle(
+    "hidden",selectedCategory!=="Other"
+  );
+}
+
+// Render designs
+function renderDesigns(){
+  $("designGrid").innerHTML=designs.map((d,i)=>`
+    <article class="card ${selectedDesign===i?"selected":""}">
+      <div class="design-preview">${d.icon}</div>
+      <h3>${d.name}</h3>
+      <p class="muted">${d.price===0?t("included"):t("extra")}</p>
+      <button class="btn" onclick="selectDesign(${i})">
+        ${selectedDesign===i?t("selected"):t("chooseDesignText")}
+      </button>
+    </article>
+  `).join("");
+}
+
+function selectDesign(i){
+  if(!Number.isInteger(i)||!designs[i])return;
+  selectedDesign=i;
+  renderDesigns();
+  updateSelection();
+}
+
+// Update selection
+function updateSelection(){
+  const category=getCategoryValue();
+
+  const ready=
+    selectedPlan!==null &&
+    selectedDesign!==null &&
+    category.length>0;
+
+  $("createWebBtn").disabled=!ready;
+
+  $("selectionHint").textContent=ready
+    ? plans[selectedPlan].name+" | "+category+" | "+
+      designs[selectedDesign].name+" | ₹"+getTotal()
+    : t("selectFirst");
+}
+
+// How it works
+function renderSteps(){
+  $("howSteps").innerHTML=t("steps")
+    .map(step=>`<p>${step}</p>`).join("");
+}
+
+// Safe HTML
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,ch=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[ch]));
+}
+
+// Language system
+function applyLanguage(){
+  document.documentElement.lang=currentLang;
+
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    el.textContent=t(el.dataset.i18n);
+  });
+
+  renderPlans();
+  renderCategories();
+  renderDesigns();
+  renderSteps();
+  updateSelection();
+
+  if($("otherCategory")){
+    $("otherCategory").placeholder=t("otherPlaceholder");
+  }
+
+  const messages={
+    en:"Hello, I need help with ALL INDIA SMART HUB.",
+    gu:"નમસ્તે, મને ALL INDIA SMART HUB માં મદદ જોઈએ છે.",
+    hi:"नमस्ते, मुझे ALL INDIA SMART HUB में मदद चाहिए।"
+  };
+
+  $("whatsappSupport").href=
+    "https://wa.me/919924633526?text="+
+    encodeURIComponent(messages[currentLang]);
+}
+
+// Language change
+$("languageSelect").addEventListener("change",function(){
+  if(translations[this.value]){
+    currentLang=this.value;
+    applyLanguage();
+  }
 });
 
-const cards = document.querySelectorAll(".plan-card");
-
-if (cards[index]) {
-cards[index].classList.add("selected");
-}
-
-updateTotal();
-
-}
-
-// SELECT CATEGORY
-function selectCategory(category) {
-
-selectedCategory = category;
-
-document.querySelectorAll(".category-btn").forEach(btn => {
-btn.classList.remove("selected");
+// Other category input
+document.addEventListener("input",function(e){
+  if(e.target.id==="otherCategory"){
+    updateSelection();
+  }
 });
 
-if (event?.currentTarget) {
-event.currentTarget.classList.add("selected");
+// Create website order
+function createWeb(){
+  if(selectedPlan===null ||
+     selectedDesign===null ||
+     !getCategoryValue()){
+    alert(t("invalidSelection"));
+    return;
+  }
+
+  const summary=`
+    <p><b>Plan:</b> ${escapeHTML(plans[selectedPlan].name)}</p>
+    <p><b>Category:</b> ${escapeHTML(getCategoryValue())}</p>
+    <p><b>Design:</b> ${escapeHTML(designs[selectedDesign].name)}</p>
+    <p><b>Total:</b> ₹${getTotal()}</p>
+  `;
+
+  $("orderSummary").innerHTML=summary;
+  $("paymentStatus").textContent="";
+  $("paymentModal").classList.add("show");
 }
 
-const otherBox = document.getElementById("otherCategory");
-
-if (otherBox) {
-otherBox.style.display =
-category === "Other" ? "block" : "none";
+function closeModal(){
+  $("paymentModal").classList.remove("show");
 }
 
+function closeResult(){
+  $("resultModal").classList.remove("show");
 }
 
-// SELECT DESIGN
-function selectDesign(design) {
-
-selectedDesign = design;
-
-document.querySelectorAll(".design-card").forEach(card => {
-card.classList.remove("selected");
-});
-
-if (event?.currentTarget) {
-event.currentTarget.classList.add("selected");
+function showResult(message){
+  $("resultMessage").textContent=message;
+  $("resultModal").classList.add("show");
 }
 
+// Payment order submission
+async function submitOrder(event){
+  event.preventDefault();
+
+  if(submitting)return;
+
+  if(!sb){
+    $("paymentStatus").textContent="Supabase connection unavailable.";
+    return;
+  }
+
+  const name=$("customerName").value.trim();
+  const mobile=$("customerContact").value.trim();
+  const utr=$("utr").value.trim();
+  const category=getCategoryValue();
+
+  if(!name || !mobile || !utr || !category){
+    $("paymentStatus").textContent=t("fillDetails");
+    return;
+  }
+
+  if(!/^[0-9]{10}$/.test(mobile)){
+    $("paymentStatus").textContent=t("invalidMobile");
+    return;
+  }
+
+  if(!/^[a-zA-Z0-9-]{4,100}$/.test(utr)){
+    $("paymentStatus").textContent=t("invalidUTR");
+    return;
+  }
+
+  submitting=true;
+  $("submitOrderBtn").disabled=true;
+  $("submitOrderBtn").textContent=t("sending");
+
+  try{
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+SUPABASE_KEY
+      },
+      body:JSON.stringify({
+        action:"submit",
+        customer_name:name,
+        customer_contact:mobile,
+        utr:utr,
+        plan:plans[selectedPlan].name,
+        amount:getTotal(),
+        category:category,
+        design:designs[selectedDesign].name
+      })
+    });
+
+    const data=await response.json();
+
+    if(!response.ok || data.error){
+      throw new Error(data.error||t("orderFailed"));
+    }
+
+    closeModal();
+    showResult(t("orderSuccess"));
+    $("paymentForm").reset();
+
+  }catch(error){
+    $("paymentStatus").textContent=
+      t("orderFailed")+" "+error.message;
+
+  }finally{
+    submitting=false;
+    $("submitOrderBtn").disabled=false;
+    $("submitOrderBtn").textContent=t("submitOrder");
+  }
 }
 
-// TOTAL
-function updateTotal() {
+// Admin login
+async function adminLogin(){
+  const email=$("adminEmail").value.trim().toLowerCase();
+  const password=$("adminPassword").value;
 
-const total = document.getElementById("totalAmount");
+  if(email!=="rammeet65@gmail.com"){
+    $("adminStatus").textContent=t("wrongOwner");
+    return;
+  }
 
-if (total) {
-total.textContent = selectedPlan
-? "₹" + selectedPlan.price
-: "₹0";
+  if(!password || !sb){
+    $("adminStatus").textContent="Enter password and check connection.";
+    return;
+  }
+
+  $("adminLoginBtn").disabled=true;
+
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error)throw error;
+
+    if(data.user.email.toLowerCase()!=="rammeet65@gmail.com"){
+      await sb.auth.signOut();
+      throw new Error(t("wrongOwner"));
+    }
+
+    adminSession=data.session;
+    $("adminStatus").textContent="Owner login successful.";
+    $("adminActions").classList.remove("hidden");
+
+  }catch(error){
+    $("adminStatus").textContent="Login failed: "+error.message;
+
+  }finally{
+    $("adminLoginBtn").disabled=false;
+  }
 }
 
+// Admin order approval
+async function updateOrder(status){
+  if(!adminSession){
+    $("adminStatus").textContent=t("loginRequired");
+    return;
+  }
+
+  const orderId=$("orderId").value.trim();
+
+  if(!orderId || Number(orderId)<1){
+    alert("Enter a valid Order ID.");
+    return;
+  }
+
+  try{
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+adminSession.access_token
+      },
+      body:JSON.stringify({
+        action:"admin_update",
+        order_id:orderId,
+        status:status
+      })
+    });
+
+    const result=await response.json();
+
+    if(!response.ok || result.error){
+      throw new Error(result.error||"Update failed");
+    }
+
+    alert("Order updated successfully.");
+
+  }catch(error){
+    alert("Error: "+error.message);
+  }
 }
 
-// STATUS MESSAGE
-function showStatus(id, msg) {
+// Admin logout
+async function adminLogout(){
+  if(sb)await sb.auth.signOut();
 
-const el = document.getElementById(id);
-  
-// SUBMIT CUSTOMER ORDER
-async function submitOrder() {
-
-const customer_name =
-document.getElementById("customerName")?.value.trim();
-
-const customer_contact =
-document.getElementById("customerContact")?.value.trim();
-
-const utr =
-document.getElementById("utr")?.value.trim();
-
-const otherCategory =
-document.getElementById("otherCategory")?.value.trim();
-
-const category =
-selectedCategory === "Other"
-? otherCategory
-: selectedCategory;
-
-if (!customer_name || !customer_contact || !utr ||
-!selectedPlan || !category || !selectedDesign) {
-
-showStatus("orderStatus", t("error"));
-return;
-
+  adminSession=null;
+  $("adminActions").classList.add("hidden");
+  $("adminPassword").value="";
+  $("adminStatus").textContent="Logged out.";
 }
 
-const button = document.getElementById("submitBtn");
+// Initialize Supabase
+function initWebsite(){
+  try{
+    if(window.supabase &&
+       typeof window.supabase.createClient==="function"){
+      sb=window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+    }
+  }catch(error){
+    console.error("Supabase error:",error);
+  }
 
-if (button) button.disabled = true;
-
-try {
-
-const response = await fetch(ENDPOINT, {
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({
-
-action:"submit",
-
-customer_name:customer_name,
-
-customer_contact:customer_contact,
-
-utr:utr,
-
-plan:selectedPlan.name,
-
-amount:selectedPlan.price,
-
-category:category,
-
-design:selectedDesign
-
-})
-
-});
-
-const result = await response.json();
-
-if (!response.ok || result.error) {
-throw new Error(result.error || "Order failed");
+  applyLanguage();
 }
 
-showStatus("orderStatus", t("success"));
-
-} catch(error) {
-
-showStatus("orderStatus", t("error"));
-
-console.error(error);
-
-} finally {
-
-if (button) button.disabled = false;
-
-}
-
-}
-
-
-// ADMIN LOGIN
-async function adminLogin() {
-
-const email =
-document.getElementById("adminEmail")?.value.trim();
-
-const password =
-document.getElementById("adminPassword")?.value;
-
-if (!email || !password) {
-showStatus("adminStatus", t("error"));
-return;
-}
-
-if (email.toLowerCase() !== "rammeet65@gmail.com") {
-showStatus("adminStatus", "Owner email not allowed");
-return;
-}
-
-try {
-
-const { data, error } =
-await supabase.auth.signInWithPassword({
-email:email,
-password:password
-});
-
-if (error) throw error;
-
-showStatus("adminStatus", "Admin login successful");
-
-loadOrders();
-
-} catch(error) {
-
-showStatus("adminStatus", error.message);
-
-}
-
-}
-
-
-// LOAD ADMIN ORDERS
-async function loadOrders() {
-
-const { data:sessionData } =
-await supabase.auth.getSession();
-
-if (!sessionData.session) return;
-
-const { data, error } = await supabase
-.from("orders")
-.select("*")
-.order("created_at", {ascending:false});
-
-if (error) {
-
-console.error(error);
-
-return;
-
-}
-
-const container =
-document.getElementById("adminOrders");
-
-if (!container) return;
-
-container.innerHTML = "";
-
-data.forEach(order => {
-
-const card = document.createElement("div");
-
-card.className = "admin-order-card";
-
-card.innerHTML = `
-
-<h3>Order #${order.id}</h3>
-
-<p>Plan: ${order.plan || order.service || "-"}</p>
-
-<p>Amount: ₹${order.amount || 0}</p>
-
-<p>Status: ${order.status || "pending"}</p>
-
-<p>Category: ${order.category || "-"}</p>
-
-<p>Design: ${order.design || "-"}</p>
-
-<button onclick="updateOrder(${order.id},'approved')">
-Approve
-</button>
-
-<button onclick="updateOrder(${order.id},'rejected')">
-Reject
-</button>
-
-`;
-
-container.appendChild(card);
-
-});
-
-}
-
-
-// UPDATE ORDER STATUS
-async function updateOrder(orderId, status) {
-
-try {
-
-const { data:sessionData } =
-await supabase.auth.getSession();
-
-const token = sessionData.session?.access_token;
-
-if (!token) {
-showStatus("adminStatus", "Please login first");
-return;
-}
-
-const response = await fetch(ENDPOINT, {
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer " + token
-},
-
-body:JSON.stringify({
-
-action:"admin_update",
-
-order_id:orderId,
-
-status:status
-
-})
-
-});
-
-const result = await response.json();
-
-if (!response.ok || result.error) {
-throw new Error(result.error || "Update failed");
-}
-
-showStatus("adminStatus", "Order updated");
-
-loadOrders();
-
-} catch(error) {
-
-showStatus("adminStatus", error.message);
-
-}
-
-}
-
-
-// ADMIN LOGOUT
-async function adminLogout() {
-
-await supabase.auth.signOut();
-
-const container =
-document.getElementById("adminOrders");
-
-if (container) container.innerHTML = "";
-
-showStatus("adminStatus", "Logged out");
-
-}
-
-
-// INITIAL SETUP
-document.addEventListener("DOMContentLoaded", function() {
-
-renderLanguage();
-
-addLanguageSelector();
-
-});
+// Start website
+initWebsite();
 
 </script>
 </body>
-</html>
-  
+  </html>
+     
