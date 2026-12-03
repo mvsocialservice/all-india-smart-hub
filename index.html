@@ -193,7 +193,10 @@ header{padding:10px 14px}
 <input class="field" id="utr" placeholder="12 digit UTR number">
 <label>તમારું નામ</label>
 <input class="field" id="customerName" placeholder="Full Name">
-<label>Instagram / Contact</label>
+<label>મોબાઇલ નંબર</label>
+<input class="field" id="customerContact"
+type="tel" placeholder="તમારો મોબાઇલ નંબર દાખલ કરો"
+maxlength="10">
 <input class="field" id="customerContact" placeholder="Mobile number or Instagram ID">
 <label>ચુકવણીનો Screenshot (વૈકલ્પિક)</label>
 <input class="field" id="paymentScreenshot" type="file" accept="image/*">
@@ -479,12 +482,19 @@ document.getElementById("adminPassword").value="";
 document.getElementById("adminStatus").textContent="Admin Logout થયું.";
 }
 
-let hindi=false;
+let hindi = false;
 
-document.getElementById("langBtn").addEventListener("click",()=>{
-hindi=!hindi;
-document.getElementById("langBtn").textContent=hindi?"ગુજરાતી":"हिन्दी";
-alert(hindi?"Hindi mode selected.":"ગુજરાતી પસંદ કર્યું.");
+document.getElementById("langBtn").addEventListener("click", () => {
+  hindi = !hindi;
+
+  document.getElementById("langBtn").textContent =
+    hindi ? "ગુજરાતી" : "हिन्दी";
+
+  document.documentElement.lang = hindi ? "hi" : "gu";
+
+  document.querySelectorAll("[data-gu][data-hi]").forEach(el => {
+    el.textContent = hindi ? el.dataset.hi : el.dataset.gu;
+  });
 });
 
 renderPlans();
