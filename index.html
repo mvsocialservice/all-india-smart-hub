@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +18,6 @@ body{
   background:#080611;
   color:#fff;
 }
-
 header{
   position:sticky;
   top:0;
@@ -48,7 +46,6 @@ nav{
   flex-wrap:wrap;
   gap:20px;
 }
-
 nav a{
   color:#eee;
   text-decoration:none;
@@ -75,7 +72,6 @@ nav a:hover{
 .hero-content{
   max-width:850px;
 }
-
 .hero-tag{
   display:inline-block;
   padding:9px 17px;
@@ -103,7 +99,6 @@ nav a:hover{
   font-size:16px;
   line-height:1.8;
 }
-
 .main-btn{
   display:inline-block;
   margin-top:28px;
@@ -132,7 +127,6 @@ section{
   text-align:center;
   margin-bottom:40px;
 }
-
 .section-heading h2{
   font-size:32px;
   color:#d6b5ff;
@@ -162,7 +156,6 @@ section{
   transition:.3s;
   overflow:hidden;
 }
-
 .plan-card:hover{
   transform:translateY(-7px);
   border-color:#b16aff;
@@ -190,7 +183,6 @@ section{
   font-size:23px;
   margin-bottom:15px;
 }
-
 .plan-price{
   font-size:37px;
   font-weight:900;
@@ -225,7 +217,6 @@ section{
 .plan-button:hover{
   opacity:.85;
 }
-
 .builder-intro{
   max-width:850px;
   margin:auto;
@@ -255,7 +246,6 @@ section{
   max-width:1150px;
   margin:auto;
 }
-
 .feature-card{
   padding:28px 20px;
   text-align:center;
@@ -285,7 +275,6 @@ section{
   line-height:1.7;
   font-size:14px;
 }
-
 footer{
   padding:35px 15px;
   text-align:center;
@@ -303,14 +292,12 @@ footer p{
   line-height:1.8;
   font-size:13px;
 }
-
 #planMessage{
   text-align:center;
   color:#d6b5ff;
   margin-top:20px;
   min-height:24px;
 }
-
 @media(max-width:650px){
   header{
     justify-content:center;
@@ -347,7 +334,6 @@ footer p{
 
 <header>
   <div class="logo">ALL INDIA SMART HUB</div>
-
   <nav>
     <a href="#home">Home</a>
     <a href="#plans">Plans</a>
@@ -366,7 +352,6 @@ footer p{
     </span>
 
     <h1>Build Your Dream Website With AI</h1>
-
     <p>
       Create professional websites easily with
       ALL INDIA SMART HUB. Describe your idea,
@@ -390,7 +375,6 @@ footer p{
   </div>
 
   <div class="plans-grid">
-
     <div class="plan-card">
       <h3>Starter</h3>
       <div class="plan-price">₹99</div>
@@ -404,7 +388,6 @@ footer p{
         Unlock Plan
       </button>
     </div>
-
     <div class="plan-card">
       <h3>Weekly</h3>
       <div class="plan-price">₹199</div>
@@ -418,7 +401,6 @@ footer p{
         Unlock Plan
       </button>
     </div>
-
     <div class="plan-card">
       <h3>Plus</h3>
       <div class="plan-price">₹299</div>
@@ -432,7 +414,6 @@ footer p{
         Unlock Plan
       </button>
     </div>
-
     <div class="plan-card popular">
       <span class="popular-label">POPULAR PLAN</span>
       <h3>Premium</h3>
@@ -447,7 +428,6 @@ footer p{
         Unlock Plan
       </button>
     </div>
-
     <div class="plan-card">
       <h3>Ultimate</h3>
       <div class="plan-price">₹499</div>
@@ -471,7 +451,6 @@ footer p{
 <!-- AI BUILDER INTRO -->
 
 <section id="ai">
-
   <div class="section-heading">
     <h2>AI Website Builder</h2>
     <p>Turn your imagination into a website.</p>
@@ -498,7 +477,6 @@ footer p{
 <!-- FEATURES -->
 
 <section id="features">
-
   <div class="section-heading">
     <h2>Why Choose Us?</h2>
     <p>Everything you need to start your digital journey.</p>
@@ -517,7 +495,6 @@ footer p{
       <h3>Mobile Friendly</h3>
       <p>Designed to work on mobile and desktop.</p>
     </div>
-
     <div class="feature-card">
       <div class="feature-icon">⚡</div>
       <h3>Easy to Use</h3>
@@ -535,7 +512,6 @@ footer p{
       <h3>Website Creation</h3>
       <p>Build your own online presence.</p>
     </div>
-
     <div class="feature-card">
       <div class="feature-icon">📥</div>
       <h3>Website Download</h3>
@@ -561,7 +537,6 @@ footer p{
 window.selectedSmartPlan = null;
 
 function selectPlan(name,amount,days){
-
   window.selectedSmartPlan = {
     name:name,
     amount:amount,
@@ -580,12 +555,11 @@ function selectPlan(name,amount,days){
   if(paymentSection){
     document.getElementById("orderPlan").value =
       String(amount);
-
     paymentSection.scrollIntoView({
       behavior:"smooth"
     });
   }
-  
+
 <!-- ============================= -->
 <!-- ALL INDIA SMART HUB - PART 2 -->
 <!-- ADVANCED AI WEBSITE BUILDER -->
@@ -596,7 +570,6 @@ function selectPlan(name,amount,days){
   padding:65px 6%;
   background:#0b0814;
 }
-
 .ai-builder-container{
   max-width:1150px;
   margin:auto;
@@ -617,7 +590,6 @@ function selectPlan(name,amount,days){
   color:#d6b5ff;
   margin-bottom:12px;
 }
-
 .ai-builder-heading p{
   color:#c9c2d8;
   line-height:1.7;
@@ -626,7 +598,6 @@ function selectPlan(name,amount,days){
 .ai-field{
   margin-bottom:20px;
 }
-
 .ai-field label{
   display:block;
   color:#d6b5ff;
@@ -657,7 +628,6 @@ function selectPlan(name,amount,days){
   border-color:#b16aff;
   box-shadow:0 0 12px #813aff44;
 }
-
 .ai-actions{
   display:flex;
   flex-wrap:wrap;
@@ -690,7 +660,6 @@ function selectPlan(name,amount,days){
   color:#d6b5ff;
   margin:25px 0 12px;
 }
-
 .ai-editor{
   width:100%;
   min-height:300px;
@@ -714,7 +683,6 @@ function selectPlan(name,amount,days){
   border-radius:10px;
   margin-top:15px;
 }
-
 .ai-note{
   margin-top:20px;
   padding:14px;
@@ -743,7 +711,6 @@ function selectPlan(name,amount,days){
 <section class="ai-builder-section" id="ai-builder">
 
   <div class="ai-builder-container">
-
     <div class="ai-builder-heading">
       <h2>AI Website Builder</h2>
       <p>
@@ -763,7 +730,6 @@ function selectPlan(name,amount,days){
         placeholder="Enter your website name"
       >
     </div>
-
     <div class="ai-field">
       <label for="smartWebsiteIdea">
         Describe Your Website
@@ -780,7 +746,6 @@ function selectPlan(name,amount,days){
       <button type="button" onclick="smartGenerateWebsite()">
         ✨ Generate Website
       </button>
-
       <button type="button" onclick="smartPreviewWebsite()">
         👁 Live Preview
       </button>
@@ -802,7 +767,6 @@ function selectPlan(name,amount,days){
     <h3 class="ai-editor-title">
       Website Code Editor
     </h3>
-
     <textarea
       class="ai-editor"
       id="smartGeneratedCode"
@@ -820,7 +784,6 @@ function selectPlan(name,amount,days){
       title="AI Website Preview"
       sandbox="allow-scripts"
     ></iframe>
-
     <div class="ai-note">
       <strong>Important:</strong>
       આ Part માં Builder Interface, sample website generation,
@@ -841,7 +804,6 @@ function selectPlan(name,amount,days){
 
   const ideaInput =
     document.getElementById("smartWebsiteIdea");
-
   const codeEditor =
     document.getElementById("smartGeneratedCode");
 
@@ -864,7 +826,6 @@ function selectPlan(name,amount,days){
   }
 
   window.smartGenerateWebsite = function(){
-
     const name = nameInput.value.trim();
     const idea = ideaInput.value.trim();
 
@@ -876,7 +837,6 @@ function selectPlan(name,amount,days){
 
     const safeName = escapeHTML(name);
     const safeIdea = escapeHTML(idea);
-
     const generated = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -941,7 +901,6 @@ footer{
 </footer>
 </body>
 </html>`;
-
     codeEditor.value = generated;
 
     preview.srcdoc = generated;
@@ -965,7 +924,6 @@ footer{
     status.textContent =
       "Website preview updated successfully.";
   };
-
   window.smartCopyWebsiteCode = async function(){
 
     const code = codeEditor.value;
@@ -993,7 +951,6 @@ footer{
 
     }
   };
-
   window.smartDownloadWebsite = function(){
 
     const code = codeEditor.value;
@@ -1014,7 +971,6 @@ footer{
 
     link.href = url;
     link.download = "my-website.html";
-
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -1028,10 +984,11 @@ footer{
   };
 
 })();
+
 </script>
 
 <!-- END PART 2 -->
-  
+
 <!-- ================================= -->
 <!-- ALL INDIA SMART HUB - PART 3 -->
 <!-- PAYMENT AND ORDER SYSTEM -->
@@ -1042,7 +999,6 @@ footer{
   padding:65px 6%;
   background:#0b0814;
 }
-
 .payment-container{
   max-width:950px;
   margin:auto;
@@ -1072,7 +1028,6 @@ footer{
 .payment-field{
   margin-bottom:20px;
 }
-
 .payment-field label{
   display:block;
   color:#d6b5ff;
@@ -1096,7 +1051,6 @@ footer{
   border-color:#b16aff;
   box-shadow:0 0 12px #813aff44;
 }
-
 .qr-payment-box{
   text-align:center;
   padding:25px;
@@ -1126,7 +1080,6 @@ footer{
   color:#c9c2d8;
   line-height:1.7;
 }
-
 .payment-submit{
   width:100%;
   padding:15px;
@@ -1158,7 +1111,6 @@ footer{
   color:#d6c5e9;
   line-height:1.9;
 }
-
 .admin-panel-placeholder{
   margin-top:40px;
   padding:22px;
@@ -1191,7 +1143,6 @@ footer{
 <section class="payment-section" id="payment">
 
   <div class="payment-container">
-
     <div class="payment-heading">
       <h2>Complete Your Order</h2>
       <p>
@@ -1212,7 +1163,6 @@ footer{
         maxlength="80"
       >
     </div>
-
     <div class="payment-field">
       <label for="orderEmail">
         Email Address
@@ -1230,7 +1180,6 @@ footer{
       <label for="orderPlan">
         Select Your Plan
       </label>
-
       <select id="orderPlan">
         <option value="99">Starter - ₹99</option>
         <option value="199">Weekly - ₹199</option>
@@ -1244,7 +1193,6 @@ footer{
       <strong>Selected Plan:</strong>
       <span id="selectedPlanName">Starter</span>
       <br>
-
       <strong>Plan Amount:</strong>
       ₹<span id="selectedPlanAmount">99</span>
       <br>
@@ -1266,7 +1214,6 @@ footer{
         src=""
         alt="Payment QR Code"
       >
-
       <p id="qrStatus">
         Admin Payment QR Code Part 4 માં સુરક્ષિત રીતે
         સેટ કરવાનું બાકી છે.
@@ -1286,7 +1233,6 @@ footer{
         maxlength="100"
       >
     </div>
-
     <div class="payment-field">
       <label for="paymentScreenshot">
         Upload Payment Screenshot
@@ -1307,7 +1253,6 @@ footer{
     >
       Submit Order
     </button>
-
     <p class="payment-message" id="paymentMessage">
       Your order status will appear here.
     </p>
@@ -1326,7 +1271,6 @@ footer{
         Admin approval will be available only to
         the authorized Owner account.
       </p>
-
       <p>
         Order Database: Pending Supabase Connection.
       </p>
@@ -1354,7 +1298,6 @@ footer{
 
   const message =
     document.getElementById("paymentMessage");
-
   const submitButton =
     document.getElementById("submitSmartOrderButton");
 
@@ -1387,7 +1330,6 @@ footer{
     const plan = plans[amount];
 
     if(!plan) return;
-
     planName.textContent = plan.name;
     planAmount.textContent = amount;
     planDays.textContent =
@@ -1408,7 +1350,6 @@ footer{
       document.getElementById("orderEmail").value.trim();
 
     const amount = planSelect.value;
-
     const utr =
       document.getElementById("paymentUTR").value.trim();
 
@@ -1432,7 +1373,6 @@ footer{
     }
 
     if(!plans[amount]){
-
       message.textContent =
         "Please select a valid plan.";
 
@@ -1460,7 +1400,6 @@ footer{
 
       return;
     }
-
     if(screenshot.size > 5 * 1024 * 1024){
 
       message.textContent =
@@ -1478,9 +1417,8 @@ footer{
 
 })();
 </script>
-
 <!-- END PART 3 -->
-  
+
 <!-- =================================== -->
 <!-- ALL INDIA SMART HUB - PART 4 -->
 <!-- FINAL INITIALIZATION -->
@@ -1496,7 +1434,6 @@ footer{
   const originalSelectPlan = window.selectPlan;
 
   window.selectPlan = function(name, amount, days){
-
     if(typeof originalSelectPlan === "function"){
       originalSelectPlan(name, amount, days);
     }
@@ -1519,7 +1456,6 @@ footer{
       });
     }
   };
-
   // Website navigation initialization
   const aiLink = document.querySelector(
     'a[href="#ai-builder"]'
@@ -1537,4 +1473,3 @@ footer{
 <!-- FINAL DOCUMENT CLOSING -->
 </body>
 </html>
-
