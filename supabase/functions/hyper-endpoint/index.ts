@@ -59,7 +59,8 @@ async function generateHTML(
   business: string,
   idea: string,
   category: string,
-  language: string
+  language: string,
+  templateId: string | null = null
 ) {
   if (!GEMINI_KEY) throw new Error("Gemini API key is not configured.");
 
@@ -68,6 +69,7 @@ Create a complete, professional, responsive business website in HTML.
 Business name: ${business}
 Category: ${category}
 Language: ${language}
+Design template: ${templateId || "Owner-selected default"}
 Requirements: ${idea}
 
 Return ONLY complete HTML code. Include CSS inside style tags.
@@ -352,6 +354,9 @@ async function createServicePayment(body: any) {
     .eq("access_token", token).eq("status", "approved").maybeSingle();
   if (error || !order || !order.access_expires_at || new Date(order.access_expires_at).getTime() < Date.now()) throw new Error("Approved active order required.");
   const type = String(body.service_type || "");
+  if (type === "design_upgrade" && order.premium_design_approved) throw new Error("Premium design is already approved.");
+  const { data: pendingRequest } = await db.from("service_payments").select("id").eq("order_id", order.id).eq("service_type", type).eq("status", "pending").maybeSingle();
+  if (pendingRequest) throw new Error("A payment request is already pending.");
   const isPublish = type === "publish";
   if (!isPublish && type !== "design_upgrade") throw new Error("Invalid service type.");
   if (isPublish && !body.site_slug) throw new Error("Website must be generated before publishing.");
@@ -413,7 +418,14 @@ async function decideServicePayment(body:any){
   if(updateError) throw new Error("Could not record approval.");
   return {success:true,status:"approved"};
 }
-\nasync function customerGenerate(body: any) {
+
+async function checkServiceStatus(body:any){
+ const orderId=Number(body.order_id);const email=String(body.email||"").trim();if(!Number.isSafeInteger(orderId)||orderId<=0||!email)throw new Error("Order ID and email required.");
+ const {data:order,error}=await db.from("orders").select("id,customer_email").eq("id",orderId).eq("customer_email",email).maybeSingle();if(error||!order)throw new Error("Order not found.");
+ const {data:sites}=await db.from("public_sites").select("slug,business_name,published,expires_at").eq("order_id",orderId).order("created_at",{ascending:false}).limit(10);
+ return {sites:(sites||[]).map((s:any)=>({...s,public_url:s.published?`${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(s.slug)}`:null}))};
+}
+async function customerGenerate(body: any) {
   const token = String(body.access_token || "");
   if (!uuid(token)) throw new Error("Valid access token required.");
 
@@ -434,7 +446,7 @@ async function decideServicePayment(body:any){
   if (order.build_used) throw new Error("Website building already used for this order.");
   const templateId = String(body.template_id || "");
   if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");
-  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");\n\n  const templateId = String(body.template_id || "");\n  if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");\n  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
+  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
 
   const start = new Date();
   start.setHours(0, 0, 0, 0);
@@ -453,7 +465,8 @@ async function decideServicePayment(body:any){
     String(body.business_name || order.business_name || "My Website"),
     String(body.website_idea || order.website_idea || ""),
     String(body.category || order.category || "Business"),
-    String(body.language || order.language || "English")
+    String(body.language || order.language || "English"),
+    templateId
   );
 
   const business = String(body.business_name || order.business_name || "My Website");
@@ -549,7 +562,7 @@ Deno.serve(async (req: Request) => {
 
       const { data: order, error } = await db
         .from("orders")
-        .select("id,plan,amount,status,customer_email,access_token,access_expires_at")
+        .select("id,plan,amount,status,customer_email,access_token,access_expires_at,premium_design_approved")
         .eq("id", orderId)
         .eq("customer_email", email)
         .maybeSingle();
@@ -564,6 +577,7 @@ Deno.serve(async (req: Request) => {
         plan: order.plan,
         amount: order.amount,
         status: order.status,
+        premium_design_approved: Boolean(order.premium_design_approved),
         access_token: order.status === "approved" ? order.access_token : null,
         expires_at: order.status === "approved" ? order.access_expires_at : null
       });
@@ -578,6 +592,7 @@ Deno.serve(async (req: Request) => {
       await getAdmin(req);
       return reply(await decideOrder(body));
     }
+    if (action === "check_service_status") return reply(await checkServiceStatus(body));
     if (action === "create_service_payment") return reply(await createServicePayment(body));
     if (action === "admin_list_service_payments") { await getAdmin(req); return reply(await listServicePayments()); }
     if (action === "admin_service_decision") { await getAdmin(req); return reply(await decideServicePayment(body)); }
