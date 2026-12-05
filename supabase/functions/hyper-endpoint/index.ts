@@ -115,7 +115,9 @@ async function saveSite(
   html: string,
   business: string,
   category: string,
-  orderId: number | null
+  orderId: number | null,
+  templateId: string | null = null,
+  published = false
 ) {
   const slug = slugify(business) + "-" + crypto.randomUUID().slice(0, 8);
 
@@ -125,7 +127,8 @@ async function saveSite(
     business_name: business,
     category,
     html,
-    published: true
+    published,
+    template_id: templateId
   });
 
   if (error) {
@@ -428,7 +431,10 @@ async function decideServicePayment(body:any){
     throw new Error("Your plan has expired.");
   }
 
-  if (order.build_used) throw new Error("Website building already used for this order.");\n\n  const templateId = String(body.template_id || "");\n  if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");\n  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
+  if (order.build_used) throw new Error("Website building already used for this order.");
+  const templateId = String(body.template_id || "");
+  if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");
+  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");\n\n  const templateId = String(body.template_id || "");\n  if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");\n  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
 
   const start = new Date();
   start.setHours(0, 0, 0, 0);
@@ -481,6 +487,7 @@ Deno.serve(async (req: Request) => {
         .select("html")
         .eq("slug", slug)
         .eq("published", true)
+        .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
         .maybeSingle();
 
       if (error || !data) {
@@ -571,6 +578,9 @@ Deno.serve(async (req: Request) => {
       await getAdmin(req);
       return reply(await decideOrder(body));
     }
+    if (action === "create_service_payment") return reply(await createServicePayment(body));
+    if (action === "admin_list_service_payments") { await getAdmin(req); return reply(await listServicePayments()); }
+    if (action === "admin_service_decision") { await getAdmin(req); return reply(await decideServicePayment(body)); }
 
     if (action === "generate_website") {
       return reply(await customerGenerate({
