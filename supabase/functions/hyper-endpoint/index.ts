@@ -113,6 +113,17 @@ fake reviews, fake addresses or fake payment information.
   return html;
 }
 
+async function reviseHTML(existingHtml:string, changeRequest:string, business:string, category:string, language:string, templateId:string|null){
+ if(!GEMINI_KEY)throw new Error("Gemini API key is not configured.");
+ const prompt=`Update this existing responsive website. Keep its identity and existing useful content, apply the requested changes, and return the complete updated HTML only.
+ Business: ${business}\nCategory: ${category}\nLanguage: ${language}\nDesign template: ${templateId||"existing design"}\nRequested changes: ${changeRequest}\n
+ Existing HTML follows:\n${existingHtml.slice(0,28000)}\n
+ Do not add fake contact details, reviews, addresses or payment information. Return complete HTML with embedded CSS, no markdown fences.`;
+ const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:8192}})});
+ const result=await response.json();if(!response.ok)throw new Error("AI service is temporarily unavailable.");
+ let html=result?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||"").join("")||"";html=html.replace(/^```html\\s*/i,"").replace(/^```\\s*/i,"").replace(/\\s*```$/,"").trim();
+ if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return html;
+}
 async function saveSite(
   html: string,
   business: string,
@@ -419,6 +430,15 @@ async function decideServicePayment(body:any){
   return {success:true,status:"approved"};
 }
 
+async function customerRevise(body:any){
+ const token=String(body.access_token||"");if(!uuid(token))throw new Error("Valid access token required.");
+ const {data:order,error}=await db.from("orders").select("*").eq("access_token",token).eq("status","approved").maybeSingle();if(error||!order||!order.access_expires_at||new Date(order.access_expires_at).getTime()<Date.now())throw new Error("Approved active order required.");
+ const slug=String(body.site_slug||"");const change=String(body.change_request||"").trim();if(!slug||change.length<5||change.length>2000)throw new Error("Enter website changes (5 to 2000 characters).");
+ const {data:site,error:siteError}=await db.from("public_sites").select("*").eq("slug",slug).eq("order_id",order.id).maybeSingle();if(siteError||!site)throw new Error("Website not found for this order.");
+ const html=await reviseHTML(site.html,change,site.business_name,site.category||"Business",String(body.language||order.language||"English"),site.template_id||null);
+ const {error:updateError}=await db.from("public_sites").update({html,published:false,expires_at:null,updated_at:new Date().toISOString()}).eq("slug",slug).eq("order_id",order.id);if(updateError)throw new Error("Could not save website changes.");
+ return {success:true,html,slug,republish_required:true};
+}
 async function checkServiceStatus(body:any){
  const orderId=Number(body.order_id);const email=String(body.email||"").trim();if(!Number.isSafeInteger(orderId)||orderId<=0||!email)throw new Error("Order ID and email required.");
  const {data:order,error}=await db.from("orders").select("id,customer_email").eq("id",orderId).eq("customer_email",email).maybeSingle();if(error||!order)throw new Error("Order not found.");
@@ -593,6 +613,7 @@ Deno.serve(async (req: Request) => {
       return reply(await decideOrder(body));
     }
     if (action === "check_service_status") return reply(await checkServiceStatus(body));
+    if (action === "revise_website") return reply(await customerRevise({...body,access_token:(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"")}));
     if (action === "create_service_payment") return reply(await createServicePayment(body));
     if (action === "admin_list_service_payments") { await getAdmin(req); return reply(await listServicePayments()); }
     if (action === "admin_service_decision") { await getAdmin(req); return reply(await decideServicePayment(body)); }
