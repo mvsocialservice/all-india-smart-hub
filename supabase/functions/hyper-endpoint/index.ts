@@ -1,0 +1,611 @@
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const URL = Deno.env.get("SUPABASE_URL")!;
+const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY")!;
+const MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+
+const db = createClient(URL, KEY);
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
+};
+
+const plans: Record<string, { amount: number; days: number }> = {
+  Premium: { amount: 399, days: 2 },
+  Ultimate: { amount: 499, days: 5 }
+};
+
+function reply(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" }
+  });
+}
+
+function slugify(value: string) {
+  return value.toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 45) || "my-website";
+}
+
+function uuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+async function getAdmin(req: Request) {
+  const auth = req.headers.get("Authorization") || "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  if (!token) throw new Error("Admin login જરૂરી છે.");
+
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data.user) throw new Error("Invalid Admin Login.");
+
+  const { data: admin } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (!admin) throw new Error("Admin permission નથી.");
+  return data.user;
+}
+
+async function generateHTML(
+  business: string,
+  idea: string,
+  category: string,
+  language: string
+) {
+  if (!GEMINI_KEY) throw new Error("Gemini API key is not configured.");
+
+  const prompt = `
+Create a complete, professional, responsive business website in HTML.
+Business name: ${business}
+Category: ${category}
+Language: ${language}
+Requirements: ${idea}
+
+Return ONLY complete HTML code. Include CSS inside style tags.
+Use mobile responsive design. Make it attractive and functional.
+Do not include markdown fences. Do not claim fake contact details,
+fake reviews, fake addresses or fake payment information.
+`;
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
+      })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    console.error("Gemini error:", JSON.stringify(result));
+    throw new Error("AI service is temporarily unavailable. Please try again.");
+  }
+
+  let html = result?.candidates?.[0]?.content?.parts
+    ?.map((p: { text?: string }) => p.text || "")
+    .join("") || "";
+
+  html = html.replace(/^```html\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/, "").trim();
+
+  if (!html.toLowerCase().includes("<html") ||
+      !html.toLowerCase().includes("</html>")) {
+    throw new Error("AI did not return valid HTML. Please try again.");
+  }
+
+  return html;
+}
+
+async function saveSite(
+  html: string,
+  business: string,
+  category: string,
+  orderId: number | null
+) {
+  const slug = slugify(business) + "-" + crypto.randomUUID().slice(0, 8);
+
+  const { error } = await db.from("public_sites").insert({
+    order_id: orderId,
+    slug,
+    business_name: business,
+    category,
+    html,
+    published: true
+  });
+
+  if (error) {
+    console.error("Save site error:", error);
+    throw new Error("Website could not be saved.");
+  }
+
+  return {
+    slug,
+    public_url: `${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(slug)}`
+  };
+}
+
+async function createOrder(body: any) {
+  const plan = plans[body.plan];
+
+  if (!plan || body.amount && Number(body.amount) !== plan.amount) {
+    throw new Error("Invalid plan.");
+  }
+
+  const name = String(body.name || "").trim();
+  const mobile = String(body.mobile || "").trim();
+  const email = String(body.email || "").trim();
+  const utr = String(body.utr || "").trim();
+  const business = String(body.business_name || "").trim();
+
+  if (!name || !mobile || !email || !utr || !business) {
+    throw new Error("Please complete all required order details.");
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Invalid email address.");
+  }
+
+  if (!/^[a-zA-Z0-9-]{6,100}$/.test(utr)) {
+    throw new Error("Invalid transaction reference.");
+  }
+
+  const base64 = String(body.screenshot_base64 || "");
+  const type = String(body.screenshot_type || "");
+
+  const mime: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+
+  if (!mime[type] || !base64 || base64.length > 7_000_000) {
+    throw new Error("Valid payment screenshot is required (maximum 5 MB).");
+  }
+
+  const { data: duplicate } = await db
+    .from("orders")
+    .select("id")
+    .eq("utr", utr)
+    .maybeSingle();
+
+  if (duplicate) throw new Error("This UTR has already been submitted.");
+
+  const { data: customer, error: customerError } = await db
+    .from("customers")
+    .insert({
+      name,
+      mobile,
+      email,
+      instagram: String(body.instagram || "").trim()
+    })
+    .select("id")
+    .single();
+
+  if (customerError || !customer) {
+    throw new Error("Customer record could not be created.");
+  }
+
+  const path = `${crypto.randomUUID()}.${mime[type]}`;
+  const binary = Uint8Array.from(
+    atob(base64),
+    (c) => c.charCodeAt(0)
+  );
+
+  const { error: uploadError } = await db.storage
+    .from("payment-proofs")
+    .upload(path, binary, {
+      contentType: type,
+      upsert: false
+    });
+
+  if (uploadError) {
+    console.error("Screenshot upload error:", uploadError);
+    throw new Error("Payment screenshot upload failed.");
+  }
+
+  const { data: order, error: orderError } = await db
+    .from("orders")
+    .insert({
+      customer_id: customer.id,
+      plan: body.plan,
+      amount: plan.amount,
+      utr,
+      status: "pending",
+      mobile,
+      customer_email: email,
+      customer_name: name,
+      instagram: String(body.instagram || "").trim(),
+      category: String(body.category || "").trim(),
+      business_name: business,
+      website_idea: String(body.website_idea || "").trim(),
+      language: String(body.language || "English"),
+      screenshot_path: path,
+      build_used: false
+    })
+    .select("id")
+    .single();
+
+  if (orderError || !order) {
+    console.error("Order insert error:", orderError);
+    throw new Error("Order could not be saved. Contact admin before submitting again.");
+  }
+
+  return {
+    success: true,
+    order_id: order.id,
+    message: "Order submitted. Awaiting admin verification."
+  };
+}
+
+async function listOrders() {
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) throw new Error("Could not load orders.");
+
+  const orders = await Promise.all((data || []).map(async (order) => {
+    let screenshot_url = null;
+
+    if (order.screenshot_path) {
+      const { data: signed } = await db.storage
+        .from("payment-proofs")
+        .createSignedUrl(order.screenshot_path, 300);
+
+      screenshot_url = signed?.signedUrl || null;
+    }
+
+    return { ...order, screenshot_url };
+  }));
+
+  return { orders };
+}
+
+async function decideOrder(body: any) {
+  const id = Number(body.order_id);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error("Invalid order ID.");
+  }
+
+  const { data: order, error } = await db
+    .from("orders")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !order) throw new Error("Order not found.");
+  if (order.status !== "pending") {
+    throw new Error("This order has already been processed.");
+  }
+
+  if (body.decision === "reject") {
+    const { error: updateError } = await db
+      .from("orders")
+      .update({ status: "rejected" })
+      .eq("id", id)
+      .eq("status", "pending");
+
+    if (updateError) throw new Error("Could not reject order.");
+    return { success: true, status: "rejected" };
+  }
+
+  if (body.decision !== "approve") {
+    throw new Error("Invalid admin decision.");
+  }
+
+  const plan = plans[order.plan];
+  if (!plan || Number(order.amount) !== plan.amount) {
+    throw new Error("Order plan or amount is invalid.");
+  }
+
+  const token = crypto.randomUUID();
+  const expiry = new Date(Date.now() + plan.days * 86400000).toISOString();
+
+  const { data: updated, error: updateError } = await db
+    .from("orders")
+    .update({
+      status: "approved",
+      access_token: token,
+      access_expires_at: expiry
+    })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if (updateError || !updated) {
+    throw new Error("Order approval failed.");
+  }
+
+  return {
+    success: true,
+    status: "approved",
+    access_token: token,
+    expires_at: expiry
+  };
+}
+
+
+async function createServicePayment(body: any) {
+  const token = String(body.access_token || "");
+  const { data: order, error } = await db.from("orders").select("*")
+    .eq("access_token", token).eq("status", "approved").maybeSingle();
+  if (error || !order || !order.access_expires_at || new Date(order.access_expires_at).getTime() < Date.now()) throw new Error("Approved active order required.");
+  const type = String(body.service_type || "");
+  const isPublish = type === "publish";
+  if (!isPublish && type !== "design_upgrade") throw new Error("Invalid service type.");
+  if (isPublish && !body.site_slug) throw new Error("Website must be generated before publishing.");
+  if (isPublish) {
+    const { data: site } = await db.from("public_sites").select("slug,order_id").eq("slug", String(body.site_slug)).eq("order_id", order.id).maybeSingle();
+    if (!site) throw new Error("Website not found for this order.");
+  }
+  const plan = String(body.publish_plan || "");
+  const amount = isPublish ? (plan === "year" ? 20 : plan === "unlimited" ? 50 : 0) : 20;
+  if (!amount) throw new Error("Invalid publish plan.");
+  const utr = String(body.utr || "").trim();
+  if (!/^[a-zA-Z0-9-]{6,100}$/.test(utr)) throw new Error("Invalid UTR.");
+  const mime: Record<string,string> = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+  const typeMime = String(body.screenshot_type || "");
+  const base64 = String(body.screenshot_base64 || "");
+  if (!mime[typeMime] || !base64 || base64.length > 7000000) throw new Error("Valid payment screenshot required (max 5 MB).");
+  const {data: dup}=await db.from("service_payments").select("id").eq("utr",utr).maybeSingle();
+  if(dup) throw new Error("This UTR has already been submitted.");
+  const path = crypto.randomUUID()+"."+mime[typeMime];
+  const binary=Uint8Array.from(atob(base64),(c)=>c.charCodeAt(0));
+  const {error:upErr}=await db.storage.from("payment-proofs").upload(path,binary,{contentType:typeMime,upsert:false});
+  if(upErr) throw new Error("Screenshot upload failed.");
+  const {data:request,error:insErr}=await db.from("service_payments").insert({
+    order_id:order.id,service_type:type,amount,publish_plan:isPublish?plan:null,
+    site_slug:isPublish?String(body.site_slug):null,utr,screenshot_path:path,status:"pending"
+  }).select("id").single();
+  if(insErr||!request) throw new Error("Could not save payment request.");
+  return {success:true,request_id:request.id,status:"pending"};
+}
+async function listServicePayments(){
+  const {data,error}=await db.from("service_payments").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error) throw new Error("Could not load service payments.");
+  const requests=await Promise.all((data||[]).map(async(r:any)=>{
+    const {data:signed}=await db.storage.from("payment-proofs").createSignedUrl(r.screenshot_path,300);
+    return {...r,screenshot_url:signed?.signedUrl||null};
+  }));
+  return {requests};
+}
+async function decideServicePayment(body:any){
+  const id=Number(body.request_id);
+  if(!Number.isInteger(id)||id<=0) throw new Error("Invalid request ID.");
+  const {data:r,error}=await db.from("service_payments").select("*").eq("id",id).maybeSingle();
+  if(error||!r||r.status!=="pending") throw new Error("Pending request not found.");
+  if(body.decision==="reject"){
+    const {error:e}=await db.from("service_payments").update({status:"rejected",reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
+    if(e) throw new Error("Could not reject payment.");
+    return {success:true,status:"rejected"};
+  }
+  if(body.decision!=="approve") throw new Error("Invalid decision.");
+  if(r.service_type==="design_upgrade"){
+    const {error:e}=await db.from("orders").update({premium_design_approved:true}).eq("id",r.order_id).eq("status","approved");
+    if(e) throw new Error("Could not activate premium design.");
+  }else{
+    const expiry=r.publish_plan==="year"?new Date(Date.now()+365*86400000).toISOString():null;
+    const {error:e}=await db.from("public_sites").update({published:true,expires_at:expiry,updated_at:new Date().toISOString()}).eq("slug",r.site_slug).eq("order_id",r.order_id);
+    if(e) throw new Error("Could not publish website.");
+  }
+  const {error:updateError}=await db.from("service_payments").update({status:"approved",reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
+  if(updateError) throw new Error("Could not record approval.");
+  return {success:true,status:"approved"};
+}
+\nasync function customerGenerate(body: any) {
+  const token = String(body.access_token || "");
+  if (!uuid(token)) throw new Error("Valid access token required.");
+
+  const { data: order, error } = await db
+    .from("orders")
+    .select("*")
+    .eq("access_token", token)
+    .eq("status", "approved")
+    .maybeSingle();
+
+  if (error || !order) throw new Error("Access token is invalid or not approved.");
+
+  if (!order.access_expires_at ||
+      new Date(order.access_expires_at).getTime() < Date.now()) {
+    throw new Error("Your plan has expired.");
+  }
+
+  if (order.build_used) throw new Error("Website building already used for this order.");\n\n  const templateId = String(body.template_id || "");\n  if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");\n  if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
+
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+
+  const { count, error: countError } = await db
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("customer_email", order.customer_email)
+    .eq("build_used", true)
+    .gte("created_at", start.toISOString());
+
+  if (countError) throw new Error("Could not check daily build limit.");
+  if ((count || 0) >= 1) throw new Error("Daily website building limit reached.");
+
+  const html = await generateHTML(
+    String(body.business_name || order.business_name || "My Website"),
+    String(body.website_idea || order.website_idea || ""),
+    String(body.category || order.category || "Business"),
+    String(body.language || order.language || "English")
+  );
+
+  const business = String(body.business_name || order.business_name || "My Website");
+  const category = String(body.category || order.category || "Business");
+
+  const saved = await saveSite(html, business, category, order.id, templateId, false);
+
+  const { error: updateError } = await db
+    .from("orders")
+    .update({ build_used: true })
+    .eq("id", order.id)
+    .eq("build_used", false);
+
+  if (updateError) throw new Error("Could not update build status.");
+
+  return { success: true, html, ...saved };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: cors });
+  }
+
+  try {
+    if (req.method === "GET") {
+      const slug = new URL(req.url).searchParams.get("site");
+      if (!slug) return new Response("M.V. SMART HUB", { headers: cors });
+
+      const { data, error } = await db
+        .from("public_sites")
+        .select("html")
+        .eq("slug", slug)
+        .eq("published", true)
+        .maybeSingle();
+
+      if (error || !data) {
+        return new Response("Website not found", {
+          status: 404,
+          headers: cors
+        });
+      }
+
+      return new Response(data.html, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src https: data:; script-src 'none'; style-src 'unsafe-inline' https:; img-src https: data:; frame-ancestors *"
+        }
+      });
+    }
+
+    if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
+
+    const body = await req.json();
+    const action = String(body.action || "");
+
+    if (action === "create_order") {
+      return reply(await createOrder(body));
+    }
+
+    if (action === "search_sites") {
+      const query = String(body.query || "").trim().slice(0, 80);
+
+      let request = db.from("public_sites")
+        .select("slug,business_name,category,created_at")
+        .eq("published", true)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (query) {
+        request = request.ilike("business_name", `%${query}%`);
+      }
+
+      const { data, error } = await request;
+      if (error) throw new Error("Website search failed.");
+
+      return reply({
+        sites: (data || []).map(site => ({
+          ...site,
+          public_url: `${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(site.slug)}`
+        }))
+      });
+    }
+
+    if (action === "check_order_status") {
+      const orderId = Number(body.order_id);
+      const email = String(body.email || "").trim();
+      if (!Number.isSafeInteger(orderId) || orderId <= 0 ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error("Enter a valid Order ID and email address.");
+      }
+
+      const { data: order, error } = await db
+        .from("orders")
+        .select("id,plan,amount,status,customer_email,access_token,access_expires_at")
+        .eq("id", orderId)
+        .eq("customer_email", email)
+        .maybeSingle();
+
+      if (error || !order) {
+        throw new Error("Order not found. Check the Order ID and email.");
+      }
+
+      return reply({
+        success: true,
+        order_id: order.id,
+        plan: order.plan,
+        amount: order.amount,
+        status: order.status,
+        access_token: order.status === "approved" ? order.access_token : null,
+        expires_at: order.status === "approved" ? order.access_expires_at : null
+      });
+    }
+
+    if (action === "admin_list_orders") {
+      await getAdmin(req);
+      return reply(await listOrders());
+    }
+
+    if (action === "admin_decision") {
+      await getAdmin(req);
+      return reply(await decideOrder(body));
+    }
+
+    if (action === "generate_website") {
+      return reply(await customerGenerate({
+        ...body,
+        access_token: (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "")
+      }));
+    }
+
+    if (action === "owner_generate") {
+      await getAdmin(req);
+
+      const business = String(body.business_name || "").trim();
+      const idea = String(body.website_idea || "").trim();
+
+      if (!business || !idea) {
+        throw new Error("Website name and idea are required.");
+      }
+
+      const html = await generateHTML(
+        business,
+        idea,
+        String(body.category || "Business"),
+        String(body.language || "English")
+      );
+
+      const saved = await saveSite(html, business, String(body.category || "Business"), null, null, true);
+
+      return reply({ success: true, html, ...saved, owner_free: true });
+    }
+
+    return reply({ error: "Unknown action." }, 400);
+
+  } catch (error) {
+    console.error("Function error:", error);
+    const message = error instanceof Error ? error.message : "Unexpected server error";
+    return reply({ error: message }, 400);
+  }
+});
