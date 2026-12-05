@@ -81,7 +81,8 @@ function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="
 async function callFunction(payload, authenticated=false){
   const {data:{session}} = await supabase.auth.getSession();
   const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
-  if(authenticated){if(!session?.access_token)throw new Error("Owner sign-in required.");headers.Authorization="Bearer "+session.access_token;}
+  if(authenticated===true){if(!session?.access_token)throw new Error("Owner sign-in required.");headers.Authorization="Bearer "+session.access_token;}
+  else if(typeof authenticated==="string" && authenticated){headers.Authorization="Bearer "+authenticated;}
   const res=await fetch(FUNCTION_URL,{method:"POST",headers,body:JSON.stringify(payload)});
   let result={};try{result=await res.json()}catch{}
   if(!res.ok||result.error)throw new Error(result.error||"Request failed ("+res.status+").");
@@ -109,7 +110,7 @@ window.downloadCode=function(){const html=$("htmlCode").value;if(!html.trim()){s
 window.generateCustomerSite=async function(){
   const button=$("generateBtn");button.disabled=true;status("builderStatus","AI is creating your website…");
   try{const token=$("accessToken").value.trim();if(!token)throw new Error("Enter your approved access token.");
-    const result=await callFunction({action:"generate_website",business_name:$("buildName").value.trim(),category:$("buildCategory").value.trim(),website_idea:$("buildIdea").value.trim(),language:$("buildLanguage").value},{false});
+    const result=await callFunction({action:"generate_website",business_name:$("buildName").value.trim(),category:$("buildCategory").value.trim(),website_idea:$("buildIdea").value.trim(),language:$("buildLanguage").value},token);
     if(!result.html)throw new Error("The AI did not return website HTML.");
     setCode(result.html);status("builderStatus","Website generated. Preview it and download the HTML. Public link: "+result.public_url,"success");
   }catch(e){status("builderStatus",e.message,"error");}finally{button.disabled=false;}
