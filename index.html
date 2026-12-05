@@ -117,7 +117,7 @@ window.checkOrderStatus=async function(){
  const button=$("checkOrderBtn");button.disabled=true;status("checkOrderResult","Checking order…");$("checkOrderToken").classList.add("hidden");$("checkOrderToken").textContent="";
  try{
   const orderId=$("statusOrderId").value.trim();const email=$("statusEmail").value.trim();
-  if(!/^\\d+$/.test(orderId))throw new Error("Enter your numeric Order ID.");
+  if(!/^\d+$/.test(orderId))throw new Error("Enter your numeric Order ID.");
   if(!email)throw new Error("Enter the email used for your order.");
   const result=await callFunction({action:"check_order_status",order_id:orderId,email});
   status("checkOrderResult","Order #"+result.order_id+" · "+result.plan+" · ₹"+result.amount+" · Status: "+result.status+(result.expires_at?" · Expires: "+new Date(result.expires_at).toLocaleString():""),"success");
