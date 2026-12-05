@@ -505,6 +505,25 @@ async function customerGenerate(body: any) {
   return { success: true, html, ...saved };
 }
 
+async function demoGenerate(body) {
+  const demoId = String(body.demo_id || "");
+  if (!uuid(demoId)) throw new Error("Valid demo ID required.");
+  const business = String(body.business_name || "").trim().slice(0, 80);
+  const idea = String(body.website_idea || "").trim().slice(0, 1200);
+  const category = String(body.category || "Business").trim().slice(0, 60);
+  const language = String(body.language || "English").trim().slice(0, 20);
+  if (!business || !idea) throw new Error("Website name and idea are required.");
+  const { error: reserveError } = await db.from("demo_usage").insert({ demo_id: demoId });
+  if (reserveError) throw new Error("આ Demo ID પહેલેથી વપરાઈ ગયો છે. Demo માત્ર એક વાર મળે છે.");
+  try {
+    const html = await generateHTML(business, idea, category, language, "basic-1");
+    return { success: true, html, demo: true, read_only: true };
+  } catch (error) {
+    await db.from("demo_usage").delete().eq("demo_id", demoId);
+    throw error;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: cors });
@@ -543,6 +562,8 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const action = String(body.action || "");
+
+    if (action === "demo_generate") return reply(await demoGenerate(body));
 
     if (action === "create_order") {
       return reply(await createOrder(body));
