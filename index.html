@@ -1,1475 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALL INDIA SMART HUB</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080611">
+<meta name="description" content="M.V. Smart Hub — create professional websites with AI.">
+<title>M.V. Smart Hub | AI Website Builder</title>
 <style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:Arial, sans-serif;
-  scroll-behavior:smooth;
-}
-
-body{
-  background:#080611;
-  color:#fff;
-}
-header{
-  position:sticky;
-  top:0;
-  z-index:1000;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  flex-wrap:wrap;
-  padding:17px 6%;
-  background:rgba(12,8,25,.96);
-  border-bottom:1px solid #713cff;
-  backdrop-filter:blur(12px);
-}
-
-.logo{
-  font-size:21px;
-  font-weight:900;
-  letter-spacing:1px;
-  color:#d3a5ff;
-  text-shadow:0 0 15px #a34cff;
-}
-
-nav{
-  display:flex;
-  flex-wrap:wrap;
-  gap:20px;
-}
-nav a{
-  color:#eee;
-  text-decoration:none;
-  font-size:14px;
-  transition:.3s;
-}
-
-nav a:hover{
-  color:#c58cff;
-}
-
-.hero{
-  min-height:520px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:80px 20px;
-  background:
-    radial-gradient(ellipse at top,#49216f 0%,transparent 60%),
-    linear-gradient(135deg,#10091e,#080611);
-}
-
-.hero-content{
-  max-width:850px;
-}
-.hero-tag{
-  display:inline-block;
-  padding:9px 17px;
-  border:1px solid #a65cff;
-  border-radius:30px;
-  color:#d5aaff;
-  font-size:13px;
-  margin-bottom:25px;
-}
-
-.hero h1{
-  font-size:clamp(34px,6vw,62px);
-  line-height:1.15;
-  margin-bottom:22px;
-  background:linear-gradient(90deg,#fff,#bd80ff,#e6caff);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
-}
-
-.hero p{
-  max-width:650px;
-  margin:auto;
-  color:#c9c1d8;
-  font-size:16px;
-  line-height:1.8;
-}
-.main-btn{
-  display:inline-block;
-  margin-top:28px;
-  padding:15px 30px;
-  border:0;
-  border-radius:10px;
-  background:linear-gradient(100deg,#742bff,#b34cff);
-  color:white;
-  font-weight:bold;
-  text-decoration:none;
-  cursor:pointer;
-  box-shadow:0 0 22px #843cff66;
-  transition:.3s;
-}
-
-.main-btn:hover{
-  transform:translateY(-3px);
-  box-shadow:0 0 30px #a34cff99;
-}
-
-section{
-  padding:70px 6%;
-}
-
-.section-heading{
-  text-align:center;
-  margin-bottom:40px;
-}
-.section-heading h2{
-  font-size:32px;
-  color:#d6b5ff;
-  margin-bottom:12px;
-}
-
-.section-heading p{
-  color:#aaa0bd;
-  line-height:1.7;
-}
-
-.plans-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:22px;
-  max-width:1250px;
-  margin:auto;
-}
-
-.plan-card{
-  position:relative;
-  padding:28px 20px;
-  text-align:center;
-  background:linear-gradient(145deg,#1b122b,#100c1b);
-  border:1px solid #57328d;
-  border-radius:17px;
-  transition:.3s;
-  overflow:hidden;
-}
-.plan-card:hover{
-  transform:translateY(-7px);
-  border-color:#b16aff;
-  box-shadow:0 0 25px #813aff33;
-}
-
-.plan-card.popular{
-  border:2px solid #a24dff;
-  box-shadow:0 0 22px #8d38ff33;
-}
-
-.popular-label{
-  display:inline-block;
-  padding:6px 13px;
-  margin-bottom:14px;
-  border-radius:20px;
-  background:#6925b8;
-  color:white;
-  font-size:11px;
-  font-weight:bold;
-}
-
-.plan-card h3{
-  color:#d9b9ff;
-  font-size:23px;
-  margin-bottom:15px;
-}
-.plan-price{
-  font-size:37px;
-  font-weight:900;
-  color:white;
-  margin:15px 0;
-}
-
-.plan-price small{
-  font-size:15px;
-  color:#b9a8ce;
-}
-
-.plan-info{
-  color:#c7bdd5;
-  line-height:2;
-  font-size:14px;
-}
-
-.plan-button{
-  width:100%;
-  padding:13px;
-  margin-top:22px;
-  border:0;
-  border-radius:9px;
-  background:linear-gradient(100deg,#742bff,#b34cff);
-  color:white;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.plan-button:hover{
-  opacity:.85;
-}
-.builder-intro{
-  max-width:850px;
-  margin:auto;
-  padding:35px 25px;
-  text-align:center;
-  background:linear-gradient(145deg,#1d1230,#100b1b);
-  border:1px solid #7542ad;
-  border-radius:18px;
-  box-shadow:0 0 25px #5c24a522;
-}
-
-.builder-intro h3{
-  color:#d8baff;
-  font-size:26px;
-  margin-bottom:15px;
-}
-
-.builder-intro p{
-  color:#c9c2d8;
-  line-height:1.8;
-}
-
-.features-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:20px;
-  max-width:1150px;
-  margin:auto;
-}
-.feature-card{
-  padding:28px 20px;
-  text-align:center;
-  background:#151020;
-  border:1px solid #392456;
-  border-radius:14px;
-  transition:.3s;
-}
-
-.feature-card:hover{
-  border-color:#a35aff;
-  transform:translateY(-5px);
-}
-
-.feature-icon{
-  font-size:35px;
-  margin-bottom:15px;
-}
-
-.feature-card h3{
-  color:#d1aaff;
-  margin-bottom:12px;
-}
-
-.feature-card p{
-  color:#bdb3cc;
-  line-height:1.7;
-  font-size:14px;
-}
-footer{
-  padding:35px 15px;
-  text-align:center;
-  background:#100b20;
-  border-top:1px solid #57328d;
-}
-
-footer h3{
-  color:#d3a5ff;
-  margin-bottom:12px;
-}
-
-footer p{
-  color:#aaa0bd;
-  line-height:1.8;
-  font-size:13px;
-}
-#planMessage{
-  text-align:center;
-  color:#d6b5ff;
-  margin-top:20px;
-  min-height:24px;
-}
-@media(max-width:650px){
-  header{
-    justify-content:center;
-    text-align:center;
-  }
-
-  nav{
-    justify-content:center;
-    gap:13px;
-  }
-
-  nav a{
-    font-size:13px;
-  }
-
-  section{
-    padding:50px 5%;
-  }
-
-  .hero{
-    min-height:450px;
-  }
-
-  .section-heading h2{
-    font-size:27px;
-  }
-}
-</style>
-</head>
-
-<body>
-
-<!-- HEADER -->
-
-<header>
-  <div class="logo">ALL INDIA SMART HUB</div>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#plans">Plans</a>
-    <a href="#ai">AI Builder</a>
-    <a href="#features">Features</a>
-  </nav>
-</header>
-
-<!-- HOME PAGE -->
-
-<section class="hero" id="home">
-  <div class="hero-content">
-
-    <span class="hero-tag">
-      YOUR DIGITAL FUTURE STARTS HERE
-    </span>
-
-    <h1>Build Your Dream Website With AI</h1>
-    <p>
-      Create professional websites easily with
-      ALL INDIA SMART HUB. Describe your idea,
-      build your website and take your business online.
-    </p>
-
-    <a href="#plans" class="main-btn">
-      Explore Our Plans
-    </a>
-
-  </div>
-</section>
-
-<!-- PLANS -->
-
-<section id="plans">
-
-  <div class="section-heading">
-    <h2>Choose Your Plan</h2>
-    <p>Select a plan and start creating your website.</p>
-  </div>
-
-  <div class="plans-grid">
-    <div class="plan-card">
-      <h3>Starter</h3>
-      <div class="plan-price">₹99</div>
-      <div class="plan-info">
-        Plan Access: 1 Day<br>
-        Website Builder<br>
-        Basic Features
-      </div>
-      <button class="plan-button"
-        onclick="selectPlan('Starter',99,1)">
-        Unlock Plan
-      </button>
-    </div>
-    <div class="plan-card">
-      <h3>Weekly</h3>
-      <div class="plan-price">₹199</div>
-      <div class="plan-info">
-        Plan Access: 1 Day<br>
-        Website Builder<br>
-        Standard Features
-      </div>
-      <button class="plan-button"
-        onclick="selectPlan('Weekly',199,1)">
-        Unlock Plan
-      </button>
-    </div>
-    <div class="plan-card">
-      <h3>Plus</h3>
-      <div class="plan-price">₹299</div>
-      <div class="plan-info">
-        Plan Access: 1 Day<br>
-        Advanced Builder<br>
-        Extra Features
-      </div>
-      <button class="plan-button"
-        onclick="selectPlan('Plus',299,1)">
-        Unlock Plan
-      </button>
-    </div>
-    <div class="plan-card popular">
-      <span class="popular-label">POPULAR PLAN</span>
-      <h3>Premium</h3>
-      <div class="plan-price">₹399</div>
-      <div class="plan-info">
-        Plan Access: 5 Days<br>
-        Premium Builder<br>
-        Premium Features
-      </div>
-      <button class="plan-button"
-        onclick="selectPlan('Premium',399,5)">
-        Unlock Plan
-      </button>
-    </div>
-    <div class="plan-card">
-      <h3>Ultimate</h3>
-      <div class="plan-price">₹499</div>
-      <div class="plan-info">
-        Plan Access: 5 Days<br>
-        Ultimate Builder<br>
-        Advanced Features
-      </div>
-      <button class="plan-button"
-        onclick="selectPlan('Ultimate',499,5)">
-        Unlock Plan
-      </button>
-    </div>
-
-  </div>
-
-  <p id="planMessage"></p>
-
-</section>
-
-<!-- AI BUILDER INTRO -->
-
-<section id="ai">
-  <div class="section-heading">
-    <h2>AI Website Builder</h2>
-    <p>Turn your imagination into a website.</p>
-  </div>
-
-  <div class="builder-intro">
-
-    <h3>Create Your Website With AI</h3>
-
-    <p>
-      Describe your website idea and let our AI Builder
-      help create your website. Preview, edit and download
-      your website in one place.
-    </p>
-
-    <a href="#ai-builder" class="main-btn">
-      Open AI Builder
-    </a>
-
-  </div>
-
-</section>
-
-<!-- FEATURES -->
-
-<section id="features">
-  <div class="section-heading">
-    <h2>Why Choose Us?</h2>
-    <p>Everything you need to start your digital journey.</p>
-  </div>
-
-  <div class="features-grid">
-
-    <div class="feature-card">
-      <div class="feature-icon">🤖</div>
-      <h3>AI Website Builder</h3>
-      <p>Create websites using your own ideas.</p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">📱</div>
-      <h3>Mobile Friendly</h3>
-      <p>Designed to work on mobile and desktop.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">⚡</div>
-      <h3>Easy to Use</h3>
-      <p>A simple website-building experience.</p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">💻</div>
-      <h3>Code Editor</h3>
-      <p>View and edit your website code.</p>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-icon">🌐</div>
-      <h3>Website Creation</h3>
-      <p>Build your own online presence.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">📥</div>
-      <h3>Website Download</h3>
-      <p>Download your website files.</p>
-    </div>
-
-  </div>
-
-</section>
-
-<!-- FOOTER -->
-
-<footer>
-  <h3>ALL INDIA SMART HUB</h3>
-  <p>Build Your Digital Future</p>
-  <p>© 2026 ALL INDIA SMART HUB. All Rights Reserved.</p>
-</footer>
-
-<!-- PART 1 JAVASCRIPT -->
-
-<script>
-
-window.selectedSmartPlan = null;
-
-function selectPlan(name,amount,days){
-  window.selectedSmartPlan = {
-    name:name,
-    amount:amount,
-    days:days
-  };
-
-  document.getElementById("planMessage").textContent =
-    name + " Plan Selected - ₹" + amount +
-    " | Access: " + days + " Day(s).";
-
-  // Payment section will be connected in Part 3.
-  // No payment is collected in this Part.
-
-  const paymentSection = document.getElementById("payment");
-
-  if(paymentSection){
-    document.getElementById("orderPlan").value =
-      String(amount);
-    paymentSection.scrollIntoView({
-      behavior:"smooth"
-    });
-  }
-
-<!-- ============================= -->
-<!-- ALL INDIA SMART HUB - PART 2 -->
-<!-- ADVANCED AI WEBSITE BUILDER -->
-<!-- ============================= -->
-
-<style>
-.ai-builder-section{
-  padding:65px 6%;
-  background:#0b0814;
-}
-.ai-builder-container{
-  max-width:1150px;
-  margin:auto;
-  padding:25px;
-  background:linear-gradient(145deg,#1b122b,#100b1b);
-  border:1px solid #7542ad;
-  border-radius:18px;
-  box-shadow:0 0 25px #6925b833;
-}
-
-.ai-builder-heading{
-  text-align:center;
-  margin-bottom:30px;
-}
-
-.ai-builder-heading h2{
-  font-size:30px;
-  color:#d6b5ff;
-  margin-bottom:12px;
-}
-.ai-builder-heading p{
-  color:#c9c2d8;
-  line-height:1.7;
-}
-
-.ai-field{
-  margin-bottom:20px;
-}
-.ai-field label{
-  display:block;
-  color:#d6b5ff;
-  margin-bottom:9px;
-  font-weight:bold;
-}
-
-.ai-field input,
-.ai-field textarea{
-  width:100%;
-  padding:14px;
-  background:#090711;
-  color:white;
-  border:1px solid #68419b;
-  border-radius:9px;
-  outline:none;
-  font-size:15px;
-}
-
-.ai-field textarea{
-  min-height:125px;
-  resize:vertical;
-  line-height:1.6;
-}
-
-.ai-field input:focus,
-.ai-field textarea:focus{
-  border-color:#b16aff;
-  box-shadow:0 0 12px #813aff44;
-}
-.ai-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin:20px 0;
-}
-
-.ai-actions button{
-  padding:13px 19px;
-  border:0;
-  border-radius:9px;
-  background:linear-gradient(100deg,#742bff,#b34cff);
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.ai-actions button:hover{
-  opacity:.85;
-}
-
-.ai-status{
-  min-height:25px;
-  color:#d6b5ff;
-  line-height:1.6;
-  margin:15px 0;
-}
-
-.ai-editor-title{
-  color:#d6b5ff;
-  margin:25px 0 12px;
-}
-.ai-editor{
-  width:100%;
-  min-height:300px;
-  padding:16px;
-  resize:vertical;
-  background:#07050d;
-  color:#d8c2ff;
-  border:1px solid #68419b;
-  border-radius:10px;
-  font-family:monospace;
-  font-size:13px;
-  line-height:1.6;
-  white-space:pre;
-}
-
-.ai-preview{
-  width:100%;
-  height:480px;
-  background:white;
-  border:2px solid #7542ad;
-  border-radius:10px;
-  margin-top:15px;
-}
-.ai-note{
-  margin-top:20px;
-  padding:14px;
-  border-radius:9px;
-  background:#241632;
-  color:#d2c1e8;
-  font-size:13px;
-  line-height:1.7;
-}
-
-@media(max-width:600px){
-  .ai-builder-container{
-    padding:17px;
-  }
-
-  .ai-actions button{
-    flex:1 1 100%;
-  }
-
-  .ai-preview{
-    height:400px;
-  }
-}
-</style>
-
-<section class="ai-builder-section" id="ai-builder">
-
-  <div class="ai-builder-container">
-    <div class="ai-builder-heading">
-      <h2>AI Website Builder</h2>
-      <p>
-        Describe your idea and create your own website.
-        Build, edit, preview and download.
-      </p>
-    </div>
-
-    <div class="ai-field">
-      <label for="smartWebsiteName">
-        Website Name
-      </label>
-
-      <input
-        type="text"
-        id="smartWebsiteName"
-        placeholder="Enter your website name"
-      >
-    </div>
-    <div class="ai-field">
-      <label for="smartWebsiteIdea">
-        Describe Your Website
-      </label>
-
-      <textarea
-        id="smartWebsiteIdea"
-        placeholder="Example: Create a modern online shopping website with products, prices and contact section..."
-      ></textarea>
-    </div>
-
-    <div class="ai-actions">
-
-      <button type="button" onclick="smartGenerateWebsite()">
-        ✨ Generate Website
-      </button>
-      <button type="button" onclick="smartPreviewWebsite()">
-        👁 Live Preview
-      </button>
-
-      <button type="button" onclick="smartCopyWebsiteCode()">
-        📋 Copy Code
-      </button>
-
-      <button type="button" onclick="smartDownloadWebsite()">
-        📥 Download Website
-      </button>
-
-    </div>
-
-    <p class="ai-status" id="smartAIStatus">
-      Enter your website details to get started.
-    </p>
-
-    <h3 class="ai-editor-title">
-      Website Code Editor
-    </h3>
-    <textarea
-      class="ai-editor"
-      id="smartGeneratedCode"
-      spellcheck="false"
-      placeholder="Your generated website code will appear here..."
-    ></textarea>
-
-    <h3 class="ai-editor-title">
-      Live Website Preview
-    </h3>
-
-    <iframe
-      class="ai-preview"
-      id="smartWebsitePreview"
-      title="AI Website Preview"
-      sandbox="allow-scripts"
-    ></iframe>
-    <div class="ai-note">
-      <strong>Important:</strong>
-      આ Part માં Builder Interface, sample website generation,
-      code editing, preview અને download કાર્ય કરશે.
-      સાચું AI generation ચાલુ કરવા માટે Part 4 માં સુરક્ષિત
-      Backend અને AI API જોડવાનું રહેશે.
-    </div>
-
-  </div>
-
-</section>
-
-<script>
-(function(){
-
-  const nameInput =
-    document.getElementById("smartWebsiteName");
-
-  const ideaInput =
-    document.getElementById("smartWebsiteIdea");
-  const codeEditor =
-    document.getElementById("smartGeneratedCode");
-
-  const preview =
-    document.getElementById("smartWebsitePreview");
-
-  const status =
-    document.getElementById("smartAIStatus");
-
-  function escapeHTML(value){
-    return value.replace(/[&<>"']/g,function(ch){
-      return {
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#39;"
-      }[ch];
-    });
-  }
-
-  window.smartGenerateWebsite = function(){
-    const name = nameInput.value.trim();
-    const idea = ideaInput.value.trim();
-
-    if(!name || !idea){
-      status.textContent =
-        "Please enter Website Name and Description.";
-      return;
-    }
-
-    const safeName = escapeHTML(name);
-    const safeIdea = escapeHTML(idea);
-    const generated = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${safeName}</title>
-<style>
-*{
-  box-sizing:border-box;
-}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f0ff;
-  color:#21152f;
-}
-header{
-  background:linear-gradient(120deg,#5521a0,#9c48e8);
-  color:white;
-  padding:55px 20px;
-  text-align:center;
-}
-main{
-  max-width:850px;
-  margin:40px auto;
-  padding:25px;
-  text-align:center;
-}
-.card{
-  background:white;
-  padding:30px;
-  border-radius:15px;
-  box-shadow:0 5px 25px #00000012;
-}
-h1{
-  font-size:clamp(28px,5vw,45px);
-}
-p{
-  line-height:1.8;
-}
-footer{
-  text-align:center;
-  padding:20px;
-  background:#21152f;
-  color:white;
-}
+:root{--bg:#080611;--panel:#151020;--panel2:#1d1230;--line:#513278;--purple:#8b45ff;--pink:#c45bff;--text:#f7f1ff;--muted:#c4b8d4;--good:#6ee7b7;--warn:#fbbf24}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.18;pointer-events:none;z-index:-1;animation:float 14s ease-in-out infinite alternate}
+body:before{background:#7c3aed;top:-130px;left:-150px}body:after{background:#c026d3;right:-170px;bottom:-160px;animation-delay:-7s}
+@keyframes float{to{transform:translate(80px,70px) scale(1.2)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+a{color:inherit}button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px clamp(16px,5vw,70px);background:#0c0818eF;border-bottom:1px solid #7040a866;backdrop-filter:blur(16px)}
+.logo{font-size:20px;font-weight:900;letter-spacing:.5px;color:#e3caff;text-shadow:0 0 18px #a855f7}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--muted);font-size:14px}nav a:hover{color:white}
+.wrap{width:min(1120px,92%);margin:auto}.hero{position:relative;isolation:isolate;overflow:hidden;min-height:590px;display:grid;place-items:center;text-align:center;padding:90px 16px 80px;background:radial-gradient(ellipse at 50% 0,#55237d88,transparent 60%)}
+.hero:before{content:"";position:absolute;z-index:0;width:min(48vw,480px);height:min(48vw,480px);right:-9%;top:10%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d9ff,#9c4dff 18%,#481b7c 48%,#130b24 72%);box-shadow:inset -28px -30px 65px #05020c,0 0 90px #a855f755;opacity:.28;animation:orbFloat 11s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;z-index:0;width:min(58vw,560px);height:min(22vw,210px);right:-11%;top:27%;border:2px solid #d7b4ff55;border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 30px #a855f733;animation:ringSpin 18s linear infinite}
+.hero .wrap{position:relative;z-index:1}
+@keyframes orbFloat{to{transform:translate3d(-35px,28px,0) rotate(14deg)}}@keyframes ringSpin{to{transform:rotate(332deg)}}
+@media(max-width:700px){.hero:before{width:260px;height:260px;right:-110px;top:8%;opacity:.22}.hero:after{width:300px;height:100px;right:-135px;top:23%;opacity:.6}}
+.pill{display:inline-flex;border:1px solid #a66aff88;border-radius:99px;padding:8px 15px;color:#e3caff;background:#29183c88;font-size:12px;letter-spacing:1px}
+h1{font-size:clamp(38px,7vw,76px);line-height:1.04;max-width:900px;margin:22px auto;background:linear-gradient(90deg,#fff,#d3a7ff,#f0d7ff);background-clip:text;color:transparent}
+.hero p{max-width:680px;margin:0 auto;color:var(--muted);font-size:17px;line-height:1.8}
+.btn{border:0;border-radius:11px;padding:13px 20px;background:linear-gradient(110deg,#7133e9,#bb4dff);color:white;font-weight:800;cursor:pointer;box-shadow:0 8px 28px #8b45ff33;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.secondary{background:#241833;border:1px solid #67448a;box-shadow:none}.btn.danger{background:#7f1d36}.btn.small{padding:9px 13px;font-size:13px}
+section{padding:70px 0}.heading{text-align:center;margin-bottom:35px}.heading h2{font-size:clamp(27px,4vw,40px);margin:0 0 10px;color:#e2c9ff}.heading p{margin:0;color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}.card{background:linear-gradient(145deg,#1b122b,#100b1b);border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 16px 45px #0003}.card h3{margin:0 0 12px;color:#e1c5ff}.card p,.muted{color:var(--muted);line-height:1.7}
+.price{font-size:42px;font-weight:900;margin:12px 0}.price small{font-size:14px;color:var(--muted)}.plan{display:flex;flex-direction:column}.plan .btn{margin-top:auto}.plan.featured{border:1px solid #b15aff;box-shadow:0 0 30px #8b45ff26}
+.field{margin:14px 0}.field label{display:block;margin-bottom:7px;color:#e0caff;font-weight:700;font-size:14px}.field input,.field textarea,.field select{width:100%;border:1px solid #63448a;border-radius:10px;background:#090711;color:white;padding:13px;outline:none}.field textarea{min-height:115px;resize:vertical;line-height:1.6}.field input:focus,.field textarea:focus,.field select:focus{border-color:#bf83ff;box-shadow:0 0 0 3px #9b5cf522}
+.note{padding:13px 15px;border-radius:10px;background:#291b3a;color:#d9c9eb;font-size:13px;line-height:1.6;margin:14px 0}.status{min-height:24px;margin:12px 0;color:#e3caff;line-height:1.6;overflow-wrap:anywhere}.status.error{color:#fca5a5}.status.success{color:var(--good)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.hidden{display:none!important}
+.builder-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.editor{width:100%;min-height:300px;font:13px/1.5 ui-monospace,monospace;background:#07050d;color:#dfcaff;border:1px solid #63448a;border-radius:10px;padding:14px}.preview{width:100%;height:440px;border:1px solid #63448a;border-radius:10px;background:white}
+.qr-placeholder{border:1px dashed #9865c9;border-radius:12px;padding:25px;text-align:center;color:var(--muted);background:#211632}
+.order{border:1px solid #53356e;border-radius:12px;padding:15px;margin:12px 0;background:#120d1e}.order img{max-width:180px;display:block;border-radius:8px;margin:10px 0}.token{word-break:break-all;background:#080611;padding:10px;border-radius:8px;color:#a7f3d0}
+footer{text-align:center;padding:35px 15px;background:#100b1b;border-top:1px solid #513278;color:var(--muted);font-size:13px}
+@media(max-width:700px){header{justify-content:center;flex-direction:column}nav{justify-content:center;gap:13px}.hero{min-height:500px}.builder-grid{grid-template-columns:1fr}.preview{height:380px}section{padding:55px 0}.card{padding:19px}}
 </style>
 </head>
 <body>
-<header>
-<h1>${safeName}</h1>
-<p>Welcome to our website</p>
-</header>
+<header><div class="logo">M.V. SMART HUB</div><nav><a href="#home">Home</a><a href="#plans">Plans</a><a href="#order">Order</a><a href="#builder">AI Builder</a><a href="#admin">Owner</a></nav></header>
 <main>
-<div class="card">
-<h2>About Us</h2>
-<p>${safeIdea}</p>
-</div>
+<section class="hero" id="home"><div class="wrap"><span class="pill">YOUR DIGITAL FUTURE STARTS HERE</span><h1>Build Your Dream Website With AI</h1><p>Create a professional website from your idea. Choose a plan, submit your order for manual payment verification, and build with the M.V. Smart Hub AI Website Builder.</p><div class="actions" style="justify-content:center"><a class="btn" href="#plans">Explore Plans</a><a class="btn secondary" href="#builder">Open AI Builder</a></div></div></section>
+<section id="plans"><div class="wrap"><div class="heading"><h2>Simple Plans</h2><p>Only two customer plans. Payment is checked by the Owner before access is approved.</p></div><div class="grid">
+<article class="card plan featured"><span class="pill">POPULAR</span><h3>Premium</h3><div class="price">₹399</div><p>2 days of plan access<br>AI website builder<br>Website preview and download<br>Manual order verification</p><button class="btn" onclick="choosePlan('Premium')">Choose Premium</button></article>
+<article class="card plan"><h3>Ultimate</h3><div class="price">₹499</div><p>5 days of plan access<br>AI website builder<br>Website preview and download<br>Manual order verification</p><button class="btn" onclick="choosePlan('Ultimate')">Choose Ultimate</button></article>
+</div></div></section>
+<section id="order"><div class="wrap"><div class="heading"><h2>Submit Your Order</h2><p>No customer account or sign-in is required.</p></div><div class="card">
+<div class="field"><label for="plan">Plan</label><select id="plan"><option value="Premium">Premium — ₹399 (2 days)</option><option value="Ultimate">Ultimate — ₹499 (5 days)</option></select></div>
+<div class="grid"><div class="field"><label for="customerName">Full name</label><input id="customerName" maxlength="80" autocomplete="name" placeholder="Your name"></div><div class="field"><label for="mobile">Mobile number</label><input id="mobile" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number"></div><div class="field"><label for="email">Email address</label><input id="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label for="instagram">Instagram username (optional)</label><input id="instagram" maxlength="60" placeholder="@username"></div><div class="field"><label for="business">Website / business name</label><input id="business" maxlength="100" placeholder="Your website name"></div><div class="field"><label for="category">Website category</label><input id="category" maxlength="80" placeholder="Shop, portfolio, services..."></div></div>
+<div class="field"><label for="idea">Describe the website you want</label><textarea id="idea" maxlength="3000" placeholder="Tell us the pages, features, colours and content you need."></textarea></div>
+<div class="field"><label for="language">Website language</label><select id="language"><option value="Gujarati">Gujarati</option><option value="English">English</option><option value="Hindi">Hindi</option></select></div>
+<div class="qr-placeholder"><strong>Payment QR / UPI details</strong><p>Payment QR is not configured yet. Please do not send money until the Owner adds and verifies the correct payment details.</p></div>
+<div class="field"><label for="utr">UTR / transaction reference</label><input id="utr" maxlength="100" placeholder="Enter payment reference after paying"></div>
+<div class="field"><label for="proof">Payment screenshot (JPG, PNG or WEBP; max 5 MB)</label><input id="proof" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="note">Submitting an order does not mean payment is approved. The Owner must manually verify the payment screenshot and UTR. Never submit an OTP, password or bank PIN.</div>
+<button class="btn" id="submitOrder" onclick="submitOrder()">Submit Order for Review</button><p id="orderStatus" class="status" role="status"></p>
+</div></div></section>
+<section id="builder"><div class="wrap"><div class="heading"><h2>AI Website Builder</h2><p>Use your approved access token to build a customer website. The Owner can use the builder for free.</p></div><div class="card">
+<div class="field"><label for="accessToken">Approved access token</label><input id="accessToken" placeholder="Paste the token given after approval"></div>
+<div class="grid"><div class="field"><label for="buildName">Website name</label><input id="buildName" maxlength="100" placeholder="Website name"></div><div class="field"><label for="buildCategory">Category</label><input id="buildCategory" maxlength="80" placeholder="Business category"></div></div>
+<div class="field"><label for="buildIdea">Describe your website</label><textarea id="buildIdea" maxlength="3000" placeholder="Describe what the AI should create"></textarea></div>
+<div class="field"><label for="buildLanguage">Language</label><select id="buildLanguage"><option>Gujarati</option><option>English</option><option>Hindi</option></select></div>
+<div class="actions"><button class="btn" id="generateBtn" onclick="generateCustomerSite()">Generate My Website</button><button class="btn secondary" onclick="previewCode()">Refresh Preview</button><button class="btn secondary" onclick="downloadCode()">Download HTML</button></div>
+<p id="builderStatus" class="status" role="status"></p><div class="builder-grid"><div><label>Editable HTML code</label><textarea id="htmlCode" class="editor" spellcheck="false" placeholder="Generated HTML appears here"></textarea></div><div><label>Live preview</label><iframe id="sitePreview" class="preview" title="Website preview" sandbox="allow-scripts allow-forms"></iframe></div></div>
+</div></div></section>
+<section id="admin"><div class="wrap"><div class="heading"><h2>Owner / Admin</h2><p>Private administration. Only an existing authorized Owner account can sign in.</p></div><div class="card">
+<div id="loginPanel"><div class="grid"><div class="field"><label for="adminEmail">Owner email</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Owner email"></div><div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Owner password"></div></div><button class="btn" onclick="adminLogin()">Owner Sign In</button><p id="adminStatus" class="status" role="status"></p></div>
+<div id="adminPanel" class="hidden"><div class="actions"><button class="btn secondary" onclick="loadOrders()">Refresh Orders</button><button class="btn secondary" onclick="adminLogout()">Sign Out</button></div><h3>Pending / Recent Orders</h3><div id="ordersList"></div><hr style="border-color:#513278;margin:28px 0"><h3>Free Owner AI Builder</h3><p class="muted">Owner/Admin can generate websites without a paid customer plan.</p><div class="field"><label for="ownerName">Website name</label><input id="ownerName" placeholder="Website name"></div><div class="field"><label for="ownerCategory">Category</label><input id="ownerCategory" placeholder="Business category"></div><div class="field"><label for="ownerIdea">Website description</label><textarea id="ownerIdea" placeholder="Describe the website to create"></textarea></div><div class="field"><label for="ownerLanguage">Language</label><select id="ownerLanguage"><option>Gujarati</option><option>English</option><option>Hindi</option></select></div><button class="btn" onclick="generateOwnerSite()">Generate Free Owner Website</button><p id="ownerStatus" class="status" role="status"></p></div>
+</div></div></section>
 </main>
-<footer>
-<p>Created with ALL INDIA SMART HUB</p>
-</footer>
-</body>
-</html>`;
-    codeEditor.value = generated;
-
-    preview.srcdoc = generated;
-
-    status.textContent =
-      "Sample website generated successfully. Real AI will be connected through the secure backend.";
-  };
-
-  window.smartPreviewWebsite = function(){
-
-    const code = codeEditor.value;
-
-    if(!code.trim()){
-      status.textContent =
-        "Generate or enter website code first.";
-      return;
-    }
-
-    preview.srcdoc = code;
-
-    status.textContent =
-      "Website preview updated successfully.";
-  };
-  window.smartCopyWebsiteCode = async function(){
-
-    const code = codeEditor.value;
-
-    if(!code.trim()){
-      status.textContent =
-        "No website code available to copy.";
-      return;
-    }
-
-    try{
-
-      await navigator.clipboard.writeText(code);
-
-      status.textContent =
-        "Website code copied successfully.";
-
-    }catch(error){
-
-      codeEditor.focus();
-      codeEditor.select();
-
-      status.textContent =
-        "Code selected. Use Copy from your device menu.";
-
-    }
-  };
-  window.smartDownloadWebsite = function(){
-
-    const code = codeEditor.value;
-
-    if(!code.trim()){
-      status.textContent =
-        "Generate website code before downloading.";
-      return;
-    }
-
-    const blob = new Blob(
-      [code],
-      {type:"text/html;charset=utf-8"}
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "my-website.html";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(function(){
-      URL.revokeObjectURL(url);
-    },1000);
-
-    status.textContent =
-      "Website download started.";
-  };
-
-})();
-
+<footer><strong style="color:#e2c9ff">M.V. SMART HUB</strong><p>Build Your Digital Future · © 2026 M.V. Smart Hub</p></footer>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://ezedznmmzhojcrickrat.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lVbh0bnFJo22xYHV8cPy2A_orr9mjvd";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/hyper-endpoint";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let currentHtml = "";
+function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type;}
+async function callFunction(payload, authenticated=false){
+  const {data:{session}} = await supabase.auth.getSession();
+  const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
+  if(authenticated===true){if(!session?.access_token)throw new Error("Owner sign-in required.");headers.Authorization="Bearer "+session.access_token;}
+  else if(typeof authenticated==="string" && authenticated){headers.Authorization="Bearer "+authenticated;}
+  const res=await fetch(FUNCTION_URL,{method:"POST",headers,body:JSON.stringify(payload)});
+  let result={};try{result=await res.json()}catch{}
+  if(!res.ok||result.error)throw new Error(result.error||"Request failed ("+res.status+").");
+  return result;
+}
+window.choosePlan = function(plan){$("plan").value=plan;$("order").scrollIntoView({behavior:"smooth"});};
+window.submitOrder = async function(){
+  const button=$("submitOrder");button.disabled=true;status("orderStatus","Submitting securely…");
+  try{
+    const file=$("proof").files[0];
+    if(!file)throw new Error("Payment screenshot is required.");
+    if(file.size>5*1024*1024)throw new Error("Screenshot must be 5 MB or smaller.");
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Upload a JPG, PNG or WEBP image.");
+    const mobile=$("mobile").value.trim();
+    if(!/^\d{10}$/.test(mobile))throw new Error("Enter a valid 10-digit mobile number.");
+    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("Could not read screenshot."));reader.readAsDataURL(file);});
+    const result=await callFunction({action:"create_order",plan:$("plan").value,name:$("customerName").value.trim(),mobile,email:$("email").value.trim(),instagram:$("instagram").value.trim(),business_name:$("business").value.trim(),category:$("category").value.trim(),website_idea:$("idea").value.trim(),language:$("language").value,utr:$("utr").value.trim(),screenshot_base64:base64,screenshot_type:file.type});
+    status("orderStatus","Order submitted. Order ID: "+result.order_id+". Status: Pending manual payment verification. Save this Order ID and wait for Owner approval.","success");
+    $("submitOrder").textContent="Order Submitted";
+  }catch(e){status("orderStatus",e.message,"error");button.disabled=false;}
+};
+function setCode(html){currentHtml=html;$("htmlCode").value=html;$("sitePreview").srcdoc=html;}
+window.previewCode=function(){const html=$("htmlCode").value;if(!html.trim()){status("builderStatus","Generate or paste HTML first.","error");return;}setCode(html);status("builderStatus","Preview refreshed.","success");};
+window.downloadCode=function(){const html=$("htmlCode").value;if(!html.trim()){status("builderStatus","There is no HTML to download.","error");return;}const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mv-smart-hub-website.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+window.generateCustomerSite=async function(){
+  const button=$("generateBtn");button.disabled=true;status("builderStatus","AI is creating your website…");
+  try{const token=$("accessToken").value.trim();if(!token)throw new Error("Enter your approved access token.");
+    const result=await callFunction({action:"generate_website",business_name:$("buildName").value.trim(),category:$("buildCategory").value.trim(),website_idea:$("buildIdea").value.trim(),language:$("buildLanguage").value},token);
+    if(!result.html)throw new Error("The AI did not return website HTML.");
+    setCode(result.html);status("builderStatus","Website generated. Preview it and download the HTML. Public link: "+result.public_url,"success");
+  }catch(e){status("builderStatus",e.message,"error");}finally{button.disabled=false;}
+};
+window.adminLogin=async function(){
+  status("adminStatus","Signing in…");
+  try{const {error}=await supabase.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error)throw error;
+    const result=await callFunction({action:"admin_list_orders"},true);
+    $("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");renderOrders(result.orders||[]);status("adminStatus","Owner signed in.","success");
+  }catch(e){await supabase.auth.signOut();status("adminStatus",e.message,"error");}
+};
+window.adminLogout=async function(){await supabase.auth.signOut();$("adminPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("ordersList").replaceChildren();};
+window.loadOrders=async function(){try{status("adminStatus","Loading orders…");const result=await callFunction({action:"admin_list_orders"},true);renderOrders(result.orders||[]);status("adminStatus","Orders refreshed.","success");}catch(e){status("adminStatus",e.message,"error");}};
+function renderOrders(orders){
+ const list=$("ordersList");list.replaceChildren();
+ if(!orders.length){list.textContent="No orders found.";return;}
+ for(const order of orders){
+  const card=document.createElement("article");card.className="order";
+  const title=document.createElement("strong");title.textContent="#"+order.id+" · "+(order.plan||"Plan")+" · ₹"+order.amount;card.append(title);
+  const details=document.createElement("p");details.className="muted";details.textContent=(order.customer_name||"Customer")+" · "+(order.mobile||"")+" · "+(order.customer_email||"")+" · UTR: "+(order.utr||"")+" · Status: "+(order.status||"");card.append(details);
+  if(order.screenshot_url){const img=document.createElement("img");img.src=order.screenshot_url;img.alt="Payment proof for order "+order.id;img.loading="lazy";card.append(img);}
+  if(order.status==="pending"){
+   const row=document.createElement("div");row.className="actions";
+   const approve=document.createElement("button");approve.className="btn small";approve.textContent="Approve payment";
+   approve.onclick=()=>decideOrder(order.id,"approve",card);
+   const reject=document.createElement("button");reject.className="btn small danger";reject.textContent="Reject";reject.onclick=()=>decideOrder(order.id,"reject",card);
+   row.append(approve,reject);card.append(row);
+  }
+  if(order.access_token){const token=document.createElement("p");token.className="token";token.textContent="Customer access token: "+order.access_token;card.append(token);}
+  list.append(card);
+ }
+}
+async function decideOrder(id,decision,card){
+ try{const result=await callFunction({action:"admin_decision",order_id:id,decision},true);
+  const p=document.createElement("p");p.className="status success";p.textContent="Order "+result.status+(result.access_token?" · Customer token: "+result.access_token:"");card.append(p);await loadOrders();
+ }catch(e){const p=document.createElement("p");p.className="status error";p.textContent=e.message;card.append(p);}
+}
+window.generateOwnerSite=async function(){
+ status("ownerStatus","Owner AI Builder is working…");
+ try{const result=await callFunction({action:"owner_generate",business_name:$("ownerName").value.trim(),category:$("ownerCategory").value.trim(),website_idea:$("ownerIdea").value.trim(),language:$("ownerLanguage").value},true);
+  setCode(result.html);status("ownerStatus","Owner website generated free. Public link: "+result.public_url,"success");
+ }catch(e){status("ownerStatus",e.message,"error");}
+};
+supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_OUT"||!session){$("adminPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}});
 </script>
-
-<!-- END PART 2 -->
-
-<!-- ================================= -->
-<!-- ALL INDIA SMART HUB - PART 3 -->
-<!-- PAYMENT AND ORDER SYSTEM -->
-<!-- ================================= -->
-
-<style>
-.payment-section{
-  padding:65px 6%;
-  background:#0b0814;
-}
-.payment-container{
-  max-width:950px;
-  margin:auto;
-  padding:28px;
-  background:linear-gradient(145deg,#1b122b,#100b1b);
-  border:1px solid #7542ad;
-  border-radius:18px;
-  box-shadow:0 0 25px #6925b833;
-}
-
-.payment-heading{
-  text-align:center;
-  margin-bottom:30px;
-}
-
-.payment-heading h2{
-  color:#d6b5ff;
-  font-size:30px;
-  margin-bottom:12px;
-}
-
-.payment-heading p{
-  color:#c9c2d8;
-  line-height:1.7;
-}
-
-.payment-field{
-  margin-bottom:20px;
-}
-.payment-field label{
-  display:block;
-  color:#d6b5ff;
-  font-weight:bold;
-  margin-bottom:9px;
-}
-
-.payment-field input,
-.payment-field select{
-  width:100%;
-  padding:14px;
-  border:1px solid #68419b;
-  border-radius:9px;
-  background:#090711;
-  color:white;
-  outline:none;
-}
-
-.payment-field input:focus,
-.payment-field select:focus{
-  border-color:#b16aff;
-  box-shadow:0 0 12px #813aff44;
-}
-.qr-payment-box{
-  text-align:center;
-  padding:25px;
-  margin:25px 0;
-  border:1px dashed #a35aff;
-  border-radius:13px;
-  background:#211632;
-}
-
-.qr-payment-box h3{
-  color:#d6b5ff;
-  margin-bottom:12px;
-}
-
-.qr-payment-box img{
-  width:210px;
-  height:210px;
-  object-fit:contain;
-  background:white;
-  padding:8px;
-  border-radius:10px;
-  display:none;
-  margin:15px auto;
-}
-
-.qr-payment-box p{
-  color:#c9c2d8;
-  line-height:1.7;
-}
-.payment-submit{
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:9px;
-  background:linear-gradient(100deg,#742bff,#b34cff);
-  color:white;
-  font-weight:bold;
-  font-size:16px;
-  cursor:pointer;
-}
-
-.payment-submit:hover{
-  opacity:.85;
-}
-
-.payment-message{
-  color:#d6b5ff;
-  margin-top:18px;
-  line-height:1.7;
-  overflow-wrap:anywhere;
-}
-
-.order-summary{
-  padding:18px;
-  background:#211632;
-  border-radius:10px;
-  margin:20px 0;
-  color:#d6c5e9;
-  line-height:1.9;
-}
-.admin-panel-placeholder{
-  margin-top:40px;
-  padding:22px;
-  border:1px solid #7542ad;
-  border-radius:13px;
-  background:#100b1b;
-}
-
-.admin-panel-placeholder h3{
-  color:#d6b5ff;
-  margin-bottom:12px;
-}
-
-.admin-panel-placeholder p{
-  color:#c9c2d8;
-  line-height:1.7;
-}
-
-@media(max-width:600px){
-  .payment-container{
-    padding:18px;
-  }
-
-  .payment-heading h2{
-    font-size:25px;
-  }
-}
-</style>
-
-<section class="payment-section" id="payment">
-
-  <div class="payment-container">
-    <div class="payment-heading">
-      <h2>Complete Your Order</h2>
-      <p>
-        Select your plan, complete the payment and
-        submit your transaction details.
-      </p>
-    </div>
-
-    <div class="payment-field">
-      <label for="orderCustomer">
-        Customer Name
-      </label>
-
-      <input
-        type="text"
-        id="orderCustomer"
-        placeholder="Enter your full name"
-        maxlength="80"
-      >
-    </div>
-    <div class="payment-field">
-      <label for="orderEmail">
-        Email Address
-      </label>
-
-      <input
-        type="email"
-        id="orderEmail"
-        placeholder="Enter your email address"
-        maxlength="120"
-      >
-    </div>
-
-    <div class="payment-field">
-      <label for="orderPlan">
-        Select Your Plan
-      </label>
-      <select id="orderPlan">
-        <option value="99">Starter - ₹99</option>
-        <option value="199">Weekly - ₹199</option>
-        <option value="299">Plus - ₹299</option>
-        <option value="399">Premium - ₹399</option>
-        <option value="499">Ultimate - ₹499</option>
-      </select>
-    </div>
-
-    <div class="order-summary">
-      <strong>Selected Plan:</strong>
-      <span id="selectedPlanName">Starter</span>
-      <br>
-      <strong>Plan Amount:</strong>
-      ₹<span id="selectedPlanAmount">99</span>
-      <br>
-
-      <strong>Plan Access:</strong>
-      <span id="selectedPlanDays">1 Day</span>
-      <br>
-
-      <strong>Hosting Duration:</strong>
-      Will be shown separately according to the hosting option.
-    </div>
-
-    <div class="qr-payment-box">
-
-      <h3>Scan & Pay</h3>
-
-      <img
-        id="smartPaymentQR"
-        src=""
-        alt="Payment QR Code"
-      >
-      <p id="qrStatus">
-        Admin Payment QR Code Part 4 માં સુરક્ષિત રીતે
-        સેટ કરવાનું બાકી છે.
-      </p>
-
-    </div>
-
-    <div class="payment-field">
-      <label for="paymentUTR">
-        UTR / Transaction Reference ID
-      </label>
-
-      <input
-        type="text"
-        id="paymentUTR"
-        placeholder="Enter transaction reference"
-        maxlength="100"
-      >
-    </div>
-    <div class="payment-field">
-      <label for="paymentScreenshot">
-        Upload Payment Screenshot
-      </label>
-
-      <input
-        type="file"
-        id="paymentScreenshot"
-        accept="image/png,image/jpeg,image/webp"
-      >
-    </div>
-
-    <button
-      type="button"
-      class="payment-submit"
-      id="submitSmartOrderButton"
-      onclick="submitSmartOrder()"
-    >
-      Submit Order
-    </button>
-    <p class="payment-message" id="paymentMessage">
-      Your order status will appear here.
-    </p>
-
-    <div class="admin-panel-placeholder">
-
-      <h3>Admin Order Management</h3>
-
-      <p>
-        Admin Panel will display customer orders,
-        payment details, pending status and approval
-        options after secure Backend integration.
-      </p>
-
-      <p>
-        Admin approval will be available only to
-        the authorized Owner account.
-      </p>
-      <p>
-        Order Database: Pending Supabase Connection.
-      </p>
-
-    </div>
-
-  </div>
-
-</section>
-
-<script>
-(function(){
-
-  const planSelect =
-    document.getElementById("orderPlan");
-
-  const planName =
-    document.getElementById("selectedPlanName");
-
-  const planAmount =
-    document.getElementById("selectedPlanAmount");
-
-  const planDays =
-    document.getElementById("selectedPlanDays");
-
-  const message =
-    document.getElementById("paymentMessage");
-  const submitButton =
-    document.getElementById("submitSmartOrderButton");
-
-  const plans = {
-    "99": {
-      name:"Starter",
-      days:1
-    },
-    "199": {
-      name:"Weekly",
-      days:1
-    },
-    "299": {
-      name:"Plus",
-      days:1
-    },
-    "399": {
-      name:"Premium",
-      days:5
-    },
-    "499": {
-      name:"Ultimate",
-      days:5
-    }
-  };
-
-  function updatePlanSummary(){
-
-    const amount = planSelect.value;
-    const plan = plans[amount];
-
-    if(!plan) return;
-    planName.textContent = plan.name;
-    planAmount.textContent = amount;
-    planDays.textContent =
-      plan.days + (plan.days === 1 ? " Day" : " Days");
-  }
-
-  planSelect.addEventListener(
-    "change",
-    updatePlanSummary
-  );
-
-  window.submitSmartOrder = function(){
-
-    const name =
-      document.getElementById("orderCustomer").value.trim();
-
-    const email =
-      document.getElementById("orderEmail").value.trim();
-
-    const amount = planSelect.value;
-    const utr =
-      document.getElementById("paymentUTR").value.trim();
-
-    const screenshot =
-      document.getElementById("paymentScreenshot").files[0];
-
-    if(!name || !email || !utr || !screenshot){
-
-      message.textContent =
-        "Please fill all details and upload your payment screenshot.";
-
-      return;
-    }
-
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-
-      message.textContent =
-        "Please enter a valid email address.";
-
-      return;
-    }
-
-    if(!plans[amount]){
-      message.textContent =
-        "Please select a valid plan.";
-
-      return;
-    }
-
-    if(!/^[a-zA-Z0-9-]{6,100}$/.test(utr)){
-
-      message.textContent =
-        "Please enter a valid transaction reference ID.";
-
-      return;
-    }
-
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
-
-    if(!allowedTypes.includes(screenshot.type)){
-
-      message.textContent =
-        "Please upload JPG, PNG or WEBP screenshot.";
-
-      return;
-    }
-    if(screenshot.size > 5 * 1024 * 1024){
-
-      message.textContent =
-        "Screenshot must be smaller than 5 MB.";
-
-      return;
-    }
-
-    message.textContent =
-      "Details checked. Secure Backend and Supabase connection are required before this order can be submitted. No payment or order has been recorded yet.";
-
-  };
-
-  updatePlanSummary();
-
-})();
-</script>
-<!-- END PART 3 -->
-
-<!-- =================================== -->
-<!-- ALL INDIA SMART HUB - PART 4 -->
-<!-- FINAL INITIALIZATION -->
-<!-- =================================== -->
-
-<script>
-(function(){
-
-  // Website initialization
-  console.log("ALL INDIA SMART HUB initialized.");
-
-  // Connect selected plan with Payment section
-  const originalSelectPlan = window.selectPlan;
-
-  window.selectPlan = function(name, amount, days){
-    if(typeof originalSelectPlan === "function"){
-      originalSelectPlan(name, amount, days);
-    }
-
-    const planSelect = document.getElementById("orderPlan");
-
-    if(planSelect){
-      planSelect.value = String(amount);
-      planSelect.dispatchEvent(
-        new Event("change", {bubbles:true})
-      );
-    }
-
-    const paymentSection =
-      document.getElementById("payment");
-
-    if(paymentSection){
-      paymentSection.scrollIntoView({
-        behavior:"smooth"
-      });
-    }
-  };
-  // Website navigation initialization
-  const aiLink = document.querySelector(
-    'a[href="#ai-builder"]'
-  );
-
-  if(aiLink){
-    aiLink.addEventListener("click",function(){
-      console.log("AI Builder opened.");
-    });
-  }
-
-})();
-</script>
-
-<!-- FINAL DOCUMENT CLOSING -->
 </body>
 </html>
