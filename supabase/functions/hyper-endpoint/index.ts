@@ -73,7 +73,7 @@ Design template: ${templateId || "Owner-selected default"}
 Requirements: ${idea}
 
 Return ONLY complete HTML code. Include CSS inside style tags.
-Use mobile responsive design. Make it attractive and functional.
+Use mobile responsive design. Make it attractive and functional. For Basic templates use clean flat layouts. For Premium templates create a distinctive 3D visual style with layered depth, perspective, animated gradients and responsive 3D effects.
 Do not include markdown fences. Do not claim fake contact details,
 fake reviews, fake addresses or fake payment information.
 `;
@@ -121,7 +121,7 @@ async function reviseHTML(existingHtml:string, changeRequest:string, business:st
  Do not add fake contact details, reviews, addresses or payment information. Return complete HTML with embedded CSS, no markdown fences.`;
  const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:8192}})});
  const result=await response.json();if(!response.ok)throw new Error("AI service is temporarily unavailable.");
- let html=result?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||"").join("")||"";html=html.replace(/^```html\\s*/i,"").replace(/^```\\s*/i,"").replace(/\\s*```$/,"").trim();
+ let html=result?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||"").join("")||"";html=html.replace(/^```html\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
  if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return html;
 }
 async function saveSite(
