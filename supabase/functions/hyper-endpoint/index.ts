@@ -613,7 +613,7 @@ Deno.serve(async (req: Request) => {
       return reply(await decideOrder(body));
     }
     if (action === "check_service_status") return reply(await checkServiceStatus(body));
-    if (action === "revise_website") return reply(await customerRevise({...body,access_token:(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"")}));
+    if (action === "revise_website") return reply(await customerRevise({...body,access_token:(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"")}));
     if (action === "create_service_payment") return reply(await createServicePayment(body));
     if (action === "admin_list_service_payments") { await getAdmin(req); return reply(await listServicePayments()); }
     if (action === "admin_service_decision") { await getAdmin(req); return reply(await decideServicePayment(body)); }
