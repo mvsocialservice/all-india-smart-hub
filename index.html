@@ -16,7 +16,12 @@ a{color:inherit}button,input,select,textarea{font:inherit}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px clamp(16px,5vw,70px);background:#0c0818eF;border-bottom:1px solid #7040a866;backdrop-filter:blur(16px)}
 .logo{font-size:20px;font-weight:900;letter-spacing:.5px;color:#e3caff;text-shadow:0 0 18px #a855f7}
 nav{display:flex;gap:18px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--muted);font-size:14px}nav a:hover{color:white}
-.wrap{width:min(1120px,92%);margin:auto}.hero{min-height:590px;display:grid;place-items:center;text-align:center;padding:90px 16px 80px;background:radial-gradient(ellipse at 50% 0,#55237d88,transparent 60%)}
+.wrap{width:min(1120px,92%);margin:auto}.hero{position:relative;isolation:isolate;overflow:hidden;min-height:590px;display:grid;place-items:center;text-align:center;padding:90px 16px 80px;background:radial-gradient(ellipse at 50% 0,#55237d88,transparent 60%)}
+.hero:before{content:"";position:absolute;z-index:0;width:min(48vw,480px);height:min(48vw,480px);right:-9%;top:10%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d9ff,#9c4dff 18%,#481b7c 48%,#130b24 72%);box-shadow:inset -28px -30px 65px #05020c,0 0 90px #a855f755;opacity:.28;animation:orbFloat 11s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;z-index:0;width:min(58vw,560px);height:min(22vw,210px);right:-11%;top:27%;border:2px solid #d7b4ff55;border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 30px #a855f733;animation:ringSpin 18s linear infinite}
+.hero .wrap{position:relative;z-index:1}
+@keyframes orbFloat{to{transform:translate3d(-35px,28px,0) rotate(14deg)}}@keyframes ringSpin{to{transform:rotate(332deg)}}
+@media(max-width:700px){.hero:before{width:260px;height:260px;right:-110px;top:8%;opacity:.22}.hero:after{width:300px;height:100px;right:-135px;top:23%;opacity:.6}}
 .pill{display:inline-flex;border:1px solid #a66aff88;border-radius:99px;padding:8px 15px;color:#e3caff;background:#29183c88;font-size:12px;letter-spacing:1px}
 h1{font-size:clamp(38px,7vw,76px);line-height:1.04;max-width:900px;margin:22px auto;background:linear-gradient(90deg,#fff,#d3a7ff,#f0d7ff);background-clip:text;color:transparent}
 .hero p{max-width:680px;margin:0 auto;color:var(--muted);font-size:17px;line-height:1.8}
