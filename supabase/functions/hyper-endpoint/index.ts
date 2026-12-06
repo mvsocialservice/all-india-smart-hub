@@ -714,7 +714,7 @@ Deno.serve(async (req: Request) => {
     if (action === "get_customer_site") {
       return reply(await getCustomerSite({
         ...body,
-        access_token: (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "")
+        access_token: (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "")
       }));
     }
 
