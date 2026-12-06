@@ -141,6 +141,8 @@ Customer-provided public contact details (use only these exact details; do not i
 ${contactText}
 Requirements: ${idea}
 
+CONTACT DETAILS DISPLAY RULES: Create a clearly visible, well-designed Contact section (or Contact Us block) on the generated website whenever at least one contact detail is supplied. Display each supplied detail with a clear label. Make phone numbers clickable with tel: links, email clickable with mailto:, and WhatsApp clickable with a wa.me link using the supplied number (normalize spaces and punctuation only for the link; display the original supplied number). Show the supplied address and Instagram profile/username clearly; make Instagram clickable only when a valid profile URL can be formed. Include supplied other details such as opening hours or service area in the contact/info section. Use ONLY supplied values; never invent missing details, links, phone numbers, email addresses, addresses, opening hours, or social accounts. If a field is empty, omit it completely. Do not display blank labels or placeholder contact information.
+
 Return ONLY complete HTML code. Include CSS inside style tags.
 Use mobile responsive design. Make it attractive and functional. For Basic templates use clean flat layouts. For Premium templates create a distinctive 3D visual style with layered depth, perspective, animated gradients and responsive 3D effects.
 Do not include markdown fences. Do not claim fake contact details,
