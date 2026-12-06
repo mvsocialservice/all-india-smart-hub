@@ -491,6 +491,18 @@ async function checkServiceStatus(body:any){
  const {data:sites}=await db.from("public_sites").select("slug,business_name,published,expires_at").eq("order_id",orderId).order("created_at",{ascending:false}).limit(10);
  return {sites:(sites||[]).map((s:any)=>({...s,public_url:s.published?`${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(s.slug)}`:null}))};
 }
+async function getCustomerSite(body:any){
+  const token=String(body.access_token||"");
+  if(!uuid(token))throw new Error("Valid access token required.");
+  const {data:order,error}=await db.from("orders").select("id,access_expires_at").eq("access_token",token).eq("status","approved").maybeSingle();
+  if(error||!order)throw new Error("Approved order required.");
+  if(!order.access_expires_at||new Date(order.access_expires_at).getTime()<Date.now())throw new Error("Your plan has expired.");
+  const {data:site,error:siteError}=await db.from("public_sites").select("slug,html,published").eq("order_id",order.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(siteError)throw new Error("Could not load your saved website.");
+  if(!site)return {exists:false};
+  return {exists:true,slug:site.slug,html:site.html,published:Boolean(site.published),public_url:site.published?`${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(site.slug)}`:null};
+}
+
 async function customerGenerate(body: any) {
   const token = String(body.access_token || "");
   if (!uuid(token)) throw new Error("Valid access token required.");
@@ -698,6 +710,13 @@ Deno.serve(async (req: Request) => {
     if (action === "create_service_payment") return reply(await createServicePayment(body));
     if (action === "admin_list_service_payments") { await getAdmin(req); return reply(await listServicePayments()); }
     if (action === "admin_service_decision") { await getAdmin(req); return reply(await decideServicePayment(body)); }
+
+    if (action === "get_customer_site") {
+      return reply(await getCustomerSite({
+        ...body,
+        access_token: (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "")
+      }));
+    }
 
     if (action === "generate_website") {
       return reply(await customerGenerate({
