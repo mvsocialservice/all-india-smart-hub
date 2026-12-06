@@ -125,7 +125,8 @@ async function generateHTML(
   category: string,
   language: string,
   templateId: string | null = null,
-  contactDetails: Record<string, string> = {}
+  contactDetails: Record<string, string> = {},
+  customDetails: { name: string; text: string } = { name: "", text: "" }
 ) {
   const contactText = Object.entries(contactDetails)
     .filter(([_, value]) => String(value || "").trim())
@@ -140,6 +141,11 @@ Design template: ${templateId || "Owner-selected default"}
 Customer-provided public contact details (use only these exact details; do not invent any):
 ${contactText}
 Requirements: ${idea}
+
+CUSTOM CUSTOMER-PROVIDED WEBSITE DETAIL:
+Detail name: ${String(customDetails.name || "").trim().slice(0, 100) || "Not supplied"}
+Detail text: ${String(customDetails.text || "").trim().slice(0, 1500) || "Not supplied"}
+If the customer supplied a detail name or text, include it naturally and visibly in a suitable section of the website. Preserve the customer wording and meaning. Do not invent extra facts. Omit this custom detail section entirely when both values are empty.
 
 CONTACT DETAILS DISPLAY RULES: Create a clearly visible, well-designed Contact section (or Contact Us block) on the generated website whenever at least one contact detail is supplied. Display each supplied detail with a clear label. Make phone numbers clickable with tel: links, email clickable with mailto:, and WhatsApp clickable with a wa.me link using the supplied number (normalize spaces and punctuation only for the link; display the original supplied number). Show the supplied address and Instagram profile/username clearly; make Instagram clickable only when a valid profile URL can be formed. Include supplied other details such as opening hours or service area in the contact/info section. Use ONLY supplied values; never invent missing details, links, phone numbers, email addresses, addresses, opening hours, or social accounts. If a field is empty, omit it completely. Do not display blank labels or placeholder contact information.
 
@@ -548,7 +554,8 @@ async function customerGenerate(body: any) {
     String(body.category || order.category || "Business"),
     String(body.language || order.language || "English"),
     templateId,
-    Object.fromEntries(["mobile","email","whatsapp","address","instagram","other"].map((key) => [key, String(body.contact_details?.[key] || "").trim().slice(0, 240)]))
+    Object.fromEntries(["mobile","email","whatsapp","address","instagram","other"].map((key) => [key, String(body.contact_details?.[key] || "").trim().slice(0, 240)])),
+    { name: String(body.custom_details?.name || "").trim().slice(0, 100), text: String(body.custom_details?.text || "").trim().slice(0, 1500) }
   );
   const html = order.plan === "Ad-Free" ? stripCreatorCredit(generated) : addCreatorCredit(generated);
 
