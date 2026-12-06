@@ -157,10 +157,11 @@ async function saveSite(
 
 async function createOrder(body: any) {
   const plan = plans[body.plan];
-
-  if (!plan || body.amount && Number(body.amount) !== plan.amount) {
-    throw new Error("Invalid plan.");
-  }
+  const selectedDesign = String(body.selected_design || "");
+  if (!plan || !/^(basic-[1-5]|premium-[1-5])$/.test(selectedDesign)) throw new Error("Choose a valid plan and design.");
+  const designFee = selectedDesign.startsWith("premium-") ? 20 : 0;
+  const totalAmount = plan.amount + designFee;
+  if (body.amount && Number(body.amount) !== totalAmount) throw new Error("Plan and design total does not match.");
 
   const name = String(body.name || "").trim();
   const mobile = String(body.mobile || "").trim();
@@ -168,13 +169,8 @@ async function createOrder(body: any) {
   const utr = String(body.utr || "").trim();
   const business = String(body.business_name || "").trim();
 
-  if (!name || !mobile || !email || !utr || !business) {
-    throw new Error("Please complete all required order details.");
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error("Invalid email address.");
-  }
+  if (!name || !mobile || !utr || !business) throw new Error("Please complete all required order details.");
+  if (!/^\d{10}$/.test(mobile)) throw new Error("Enter a valid 10-digit mobile number.");
 
   if (!/^[a-zA-Z0-9-]{6,100}$/.test(utr)) {
     throw new Error("Invalid transaction reference.");
@@ -206,7 +202,7 @@ async function createOrder(body: any) {
     .insert({
       name,
       mobile,
-      email,
+      email: email || null,
       instagram: String(body.instagram || "").trim()
     })
     .select("id")
@@ -239,7 +235,9 @@ async function createOrder(body: any) {
     .insert({
       customer_id: customer.id,
       plan: body.plan,
-      amount: plan.amount,
+      amount: totalAmount,
+      selected_design: selectedDesign,
+      premium_design_approved: false,
       utr,
       status: "pending",
       mobile,
@@ -327,8 +325,10 @@ async function decideOrder(body: any) {
   }
 
   const plan = plans[order.plan];
-  if (!plan || Number(order.amount) !== plan.amount) {
-    throw new Error("Order plan or amount is invalid.");
+  const selectedDesign = String(order.selected_design || "");
+  const designFee = selectedDesign.startsWith("premium-") ? 20 : 0;
+  if (!plan || !/^(basic-[1-5]|premium-[1-5])$/.test(selectedDesign) || Number(order.amount) !== plan.amount + designFee) {
+    throw new Error("Order plan, design, or amount is invalid.");
   }
 
   const token = crypto.randomUUID();
@@ -339,7 +339,8 @@ async function decideOrder(body: any) {
     .update({
       status: "approved",
       access_token: token,
-      access_expires_at: expiry
+      access_expires_at: expiry,
+      premium_design_approved: selectedDesign.startsWith("premium-")
     })
     .eq("id", id)
     .eq("status", "pending")
@@ -466,6 +467,7 @@ async function customerGenerate(body: any) {
   if (order.build_used) throw new Error("Website building already used for this order.");
   const templateId = String(body.template_id || "");
   if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");
+  if (order.selected_design && templateId !== order.selected_design) throw new Error("Use the design selected with your order.");
   if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
 
   const start = new Date();
@@ -474,7 +476,7 @@ async function customerGenerate(body: any) {
   const { count, error: countError } = await db
     .from("orders")
     .select("id", { count: "exact", head: true })
-    .eq("customer_email", order.customer_email)
+    .eq("mobile", order.mobile)
     .eq("build_used", true)
     .gte("created_at", start.toISOString());
 
@@ -595,17 +597,16 @@ Deno.serve(async (req: Request) => {
 
     if (action === "check_order_status") {
       const orderId = Number(body.order_id);
-      const email = String(body.email || "").trim();
-      if (!Number.isSafeInteger(orderId) || orderId <= 0 ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        throw new Error("Enter a valid Order ID and email address.");
+      const mobile = String(body.mobile || "").trim();
+      if (!Number.isSafeInteger(orderId) || orderId <= 0 || !/^\d{10}$/.test(mobile)) {
+        throw new Error("Enter a valid Order ID and 10-digit mobile number.");
       }
 
       const { data: order, error } = await db
         .from("orders")
         .select("id,plan,amount,status,customer_email,access_token,access_expires_at,premium_design_approved")
         .eq("id", orderId)
-        .eq("customer_email", email)
+        .eq("mobile", mobile)
         .maybeSingle();
 
       if (error || !order) {
@@ -619,6 +620,7 @@ Deno.serve(async (req: Request) => {
         amount: order.amount,
         status: order.status,
         premium_design_approved: Boolean(order.premium_design_approved),
+        selected_design: order.selected_design,
         access_token: order.status === "approved" ? order.access_token : null,
         expires_at: order.status === "approved" ? order.access_expires_at : null
       });
