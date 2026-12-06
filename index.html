@@ -196,6 +196,14 @@ footer{background:#050d1b;color:#9ebbd0!important;border-color:#245a78!important
 .orb{background:radial-gradient(circle at 30% 25%,#e5fbff,#23c7e6 25%,#14375c 68%)!important;box-shadow:0 0 90px #1fcde655!important;opacity:.28}
 @media(max-width:700px){header,.hub-header{background:#061326f7!important}.card,.home-plan,.template{box-shadow:0 12px 30px #0008,inset 0 1px #ffffff12!important}}
 
+
+/* Final design gallery readability and preview sizing */
+#designMenu .home-design-choice .sample{aspect-ratio:420/250!important;height:auto!important;background:#07182b!important}
+#designMenu .home-design-choice .sample svg{width:100%!important;height:100%!important;display:block!important}
+#designMenu .home-design-choice h3{font-size:clamp(13px,1.7vw,18px)!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+#designMenu .home-design-choice p{font-size:clamp(10px,1.35vw,13px)!important}
+.brand-lockup .brand-tag{display:block!important;font-size:12px!important;letter-spacing:.7px!important;font-weight:800!important;color:#9beeff!important;margin-top:4px!important;text-shadow:0 0 12px #00cfff55!important}
+@media(max-width:520px){#designMenu .home-design-choice{padding:7px!important}#designMenu .home-design-choice h3{font-size:12px!important}#designMenu .home-design-choice p{font-size:10px!important}#designMenu .home-design-choice small{font-size:9px!important;padding:3px 5px!important}}
 </style></head><body>
 <div class="space-scene" aria-hidden="true"><div class="moon"></div></div>
 <header class="hub-header"><div class="brand-lockup"><div class="crown-mark">♛</div><div><div class="logo">M.V. <span>SMART HUB</span></div><div class="brand-tag">Web Create by Ram Meet</div></div></div><nav class="top-nav"><a href="#home" onclick="showPage('home')">⌂ Home</a><a href="#demo" onclick="showPage('demo')">▶ Live Demo</a><a href="#designMenu" onclick="showPage('designMenu')">✿ Design Menu</a><a href="#importantNotice" onclick="showPage('importantNotice')">♟ Important Notices</a><select id="lang" aria-label="Language"><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option><option value="en">English</option></select></nav></header>
@@ -249,23 +257,24 @@ function showPage(id){const home=HOME_SECTIONS.includes(id);const isDemo=id==="d
 function choosePlan(p){$("plan").value=p;updateOrderSummary();msg("homePlanMsg","પસંદ કરેલો પ્લાન: "+p+" • હવે નીચે Design પસંદ કરો.","success")}
 function renderHomeDesignPreviews(){
  const art={
-  "basic-1":["#eff8ff","#b9dcff","#2674cf","BASIC 3D • SIMPLE","🏔️"],
-  "basic-2":["#f4f4f4","#d7d9e2","#687080","BASIC 3D • CLASSIC","💻"],
-  "basic-3":["#eaffef","#75c98b","#15834b","BASIC 3D • ECO","📈"],
-  "basic-4":["#fffdf7","#f4e8d1","#6e6254","BASIC 3D • MINIMAL","📷"],
-  "basic-5":["#eafff2","#83d9aa","#15965a","BASIC 3D • STORE","🛒"],
-  "premium-1":["#071c2e","#123f60","#20e5d4","CRYSTAL 3D","🎧"],
-  "premium-2":["#100d2d","#35216e","#c084fc","GALAXY 3D","✈️"],
-  "premium-3":["#0b2130","#14516a","#8be9ff","ORBIT 3D","🎮"],
-  "premium-4":["#32120b","#87341b","#ff9a36","PREMIUM 3D","🍔"],
-  "premium-5":["#190c2b","#4b155e","#ff4fd8","CYBER 3D","🦌"]
+  "basic-1":["#eff8ff","#b9dcff","#2674cf","CLEAN BUSINESS","🏔️","Simple & clear"],
+  "basic-2":["#f4f4f4","#d7d9e2","#687080","BUSINESS PRO","💻","Professional layout"],
+  "basic-3":["#eaffef","#75c98b","#15834b","CREATIVE PORTFOLIO","📈","Showcase your work"],
+  "basic-4":["#fffdf7","#f4e8d1","#6e6254","ONLINE STORE","📷","Product catalogue"],
+  "basic-5":["#eafff2","#83d9aa","#15965a","LOCAL SERVICES","🛒","Services & contact"],
+  "premium-1":["#071c2e","#123f60","#20e5d4","CRYSTAL 3D","🎧","Glass-style experience"],
+  "premium-2":["#100d2d","#35216e","#c084fc","GALAXY 3D","✈️","Cosmic visual theme"],
+  "premium-3":["#0b2130","#14516a","#8be9ff","ORBIT 3D","🎮","Futuristic layout"],
+  "premium-4":["#32120b","#87341b","#ff9a36","NEON LUXE","🍔","Bold premium showcase"],
+  "premium-5":["#190c2b","#4b155e","#ff4fd8","CYBER 3D","🦌","Neon glass interface"]
  };
  const cards=[...document.querySelectorAll(".home-design-choice")];
  cards.forEach((card,i)=>{
   const id=card.dataset.design,p=art[id];if(!p)return;
   const premium=id.startsWith("premium-"),ink=premium?"#f4fbff":"#17243b",muted=premium?"#c8d7ef":"#52677f";
-  const icon=p[4];
-  card.querySelector(".sample").innerHTML='<svg viewBox="0 0 360 190" role="img" aria-label="'+p[3]+' full website preview" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><linearGradient id="accent'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[2]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs><rect width="360" height="190" rx="16" fill="url(#bg'+i+')"/><rect x="12" y="11" width="336" height="168" rx="12" fill="'+(premium?"#ffffff12":"#ffffff")+'" stroke="'+p[2]+'" stroke-opacity=".7" stroke-width="1.5"/><rect x="12" y="11" width="336" height="25" rx="10" fill="'+(premium?"#ffffff22":"#e8edf5")+'"/><circle cx="27" cy="23" r="3.2" fill="#ff6b6b"/><circle cx="39" cy="23" r="3.2" fill="#ffc857"/><circle cx="51" cy="23" r="3.2" fill="#36c98f"/><rect x="68" y="20" width="82" height="6" rx="3" fill="'+p[2]+'"/><rect x="266" y="19" width="20" height="6" rx="3" fill="'+muted+'"/><rect x="294" y="19" width="39" height="6" rx="3" fill="'+muted+'"/><text x="27" y="58" font-size="9" font-weight="800" letter-spacing="1" fill="'+p[2]+'">'+p[3]+'</text><text x="27" y="83" font-size="17" font-weight="800" fill="'+ink+'">Build your future</text><text x="27" y="98" font-size="8" fill="'+muted+'">A beautiful website for your brand</text><rect x="27" y="110" width="75" height="19" rx="7" fill="url(#accent'+i+')"/><text x="39" y="123" font-size="8" font-weight="700" fill="#fff">Explore now</text><rect x="220" y="48" width="108" height="80" rx="10" fill="url(#accent'+i+')"/><text x="274" y="105" text-anchor="middle" font-size="48">'+icon+'</text><rect x="27" y="145" width="87" height="17" rx="5" fill="'+p[2]+'" opacity=".16"/><rect x="122" y="145" width="87" height="17" rx="5" fill="'+p[2]+'" opacity=".24"/><rect x="217" y="145" width="111" height="17" rx="5" fill="'+p[2]+'" opacity=".16"/></svg>';
+  const icon=p[4],safe=(v)=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const svg='<svg viewBox="0 0 420 250" role="img" aria-label="'+safe(p[3])+' website design preview" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="webbg'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><linearGradient id="webaccent'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[2]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><filter id="webshadow'+i+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="420" height="250" rx="17" fill="url(#webbg'+i+')"/><circle cx="337" cy="105" r="78" fill="'+p[2]+'" opacity=".18" filter="url(#webshadow'+i+')"/><rect x="12" y="12" width="396" height="226" rx="12" fill="'+(premium?"#07101f":"#ffffff")+'" fill-opacity="'+(premium?".88":".96")+'" stroke="'+p[2]+'" stroke-width="1.5"/><rect x="12" y="12" width="396" height="25" rx="10" fill="'+(premium?"#17233b":"#e8edf5")+'"/><circle cx="27" cy="24" r="3.5" fill="#ff6b6b"/><circle cx="40" cy="24" r="3.5" fill="#ffc857"/><circle cx="53" cy="24" r="3.5" fill="#36c98f"/><rect x="75" y="21" width="83" height="6" rx="3" fill="'+p[2]+'"/><rect x="302" y="21" width="28" height="5" rx="2.5" fill="'+muted+'"/><rect x="338" y="21" width="49" height="5" rx="2.5" fill="'+muted+'"/><text x="28" y="58" font-size="8" font-family="Arial" font-weight="800" letter-spacing="1.3" fill="'+p[2]+'">'+safe(p[3])+'</text><text x="28" y="88" font-size="20" font-family="Arial" font-weight="800" fill="'+ink+'">Your brand,</text><text x="28" y="111" font-size="20" font-family="Arial" font-weight="800" fill="'+ink+'">beautifully online.</text><text x="28" y="129" font-size="8.5" font-family="Arial" fill="'+muted+'">A modern website made for your business</text><rect x="28" y="143" width="91" height="22" rx="7" fill="url(#webaccent'+i+')"/><text x="73" y="157" text-anchor="middle" font-size="8" font-family="Arial" font-weight="700" fill="#fff">Explore More</text><rect x="28" y="181" width="104" height="38" rx="6" fill="'+p[2]+'" opacity=".13"/><rect x="140" y="181" width="104" height="38" rx="6" fill="'+p[2]+'" opacity=".19"/><rect x="252" y="181" width="134" height="38" rx="6" fill="'+p[2]+'" opacity=".13"/><rect x="268" y="56" width="116" height="104" rx="13" fill="url(#webaccent'+i+')"/><circle cx="326" cy="108" r="34" fill="#fff" opacity=".13"/><text x="326" y="122" text-anchor="middle" font-size="45">'+icon+'</text><path d="M280 151 Q326 126 372 151" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg>';
+  const sample=card.querySelector(".sample");if(sample)sample.innerHTML=svg;
  });
 }
 
