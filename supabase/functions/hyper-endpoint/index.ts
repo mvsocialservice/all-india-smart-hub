@@ -91,6 +91,19 @@ async function geminiText(prompt: string, temperature = 0.7, maxOutputTokens = 8
   throw new Error("Gemini AI અત્યારે જવાબ આપી શકતું નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.");
 }
 
+function addCreatorCredit(input: string) {
+  const credit = '<div id="ram-meet-credit" style="display:block;width:100%;text-align:center;margin:10px auto 18px;padding:6px 12px;font:700 13px/1.4 Arial,sans-serif;letter-spacing:1.2px;color:#8fefff;text-shadow:0 0 10px #00cfff55">Ram Meet</div>';
+  let html = input.replace(/<div\\s+id=["']ram-meet-credit["'][\\s\\S]*?<\\/div>/gi, "");
+  if (/<\\/h1\\s*>/i.test(html)) {
+    html = html.replace(/<\\/h1\\s*>/i, match => match + credit);
+  } else if (/<body\\b[^>]*>/i.test(html)) {
+    html = html.replace(/<body\\b[^>]*>/i, match => match + credit);
+  } else {
+    html += credit;
+  }
+  return html;
+}
+
 async function generateHTML(
   business: string,
   idea: string,
@@ -118,7 +131,7 @@ fake reviews, fake addresses or fake payment information.
   if (!html.toLowerCase().includes("<html") || !html.toLowerCase().includes("</html>")) {
     throw new Error("AI did not return valid HTML. Please try again.");
   }
-  return html;
+  return addCreatorCredit(html);
 }
 
 async function reviseHTML(existingHtml:string, changeRequest:string, business:string, category:string, language:string, templateId:string|null){
@@ -128,7 +141,7 @@ async function reviseHTML(existingHtml:string, changeRequest:string, business:st
  Do not add fake contact details, reviews, addresses or payment information. Return complete HTML with embedded CSS, no markdown fences.`;
  let html=await geminiText(prompt,0.5,8192);
  html=html.replace(/^```html\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
- if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return html;
+ if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return addCreatorCredit(html);
 }
 
 async function saveSite(
