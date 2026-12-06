@@ -16,7 +16,8 @@ const cors = {
 
 const plans: Record<string, { amount: number; days: number }> = {
   Premium: { amount: 399, days: 2 },
-  Ultimate: { amount: 499, days: 5 }
+  Ultimate: { amount: 499, days: 5 },
+  "Ad-Free": { amount: 600, days: 5 }
 };
 
 function reply(data: unknown, status = 200) {
@@ -104,6 +105,20 @@ function addCreatorCredit(input: string) {
   return html;
 }
 
+function stripCreatorCredit(input: string) {
+  return input.replace(/<div\s+id=["']ram-meet-credit["'][\s\S]*?<\/div>/gi, "");
+}
+
+function addHouseAds(input: string) {
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const script = "(function(){if(window.__ramMeetHouseAdsStarted)return;window.__ramMeetHouseAdsStarted=true;var style=document.createElement('style');style.textContent='#mv-house-ad{position:fixed;z-index:2147483000;left:50%;bottom:18px;transform:translateX(-50%);width:min(92vw,420px);padding:17px 18px 15px;border:1px solid #46d9ff;border-radius:18px;background:linear-gradient(135deg,#071a32f5,#17103af5);box-shadow:0 16px 48px #000b,0 0 28px #00cfff55;color:#f5fbff;font:15px/1.45 system-ui,Arial;text-align:center}#mv-house-ad strong{display:block;font-size:18px;letter-spacing:1px;color:#8ef3ff;margin-bottom:5px}#mv-house-ad p{margin:5px 0 12px}#mv-house-ad a{display:inline-block;padding:9px 14px;border-radius:10px;background:#087eae;color:#fff;text-decoration:none;font-weight:700}#mv-house-ad button{position:absolute;right:8px;top:6px;border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer;line-height:1}#mv-house-ad button[hidden]{display:none}';document.head.appendChild(style);function showAd(){var box=document.getElementById('mv-house-ad');if(!box){box=document.createElement('aside');box.id='mv-house-ad';box.setAttribute('role','dialog');box.setAttribute('aria-label','Website promotion');document.body.appendChild(box);}box.innerHTML='<button type=\"button\" aria-label=\"Close advertisement\" hidden>×</button><strong>M.V. SMART WORK</strong><p>તમારી પોતાની Professional Website AI થી બનાવો. તમારા Business ને Online ઓળખ આપો!</p><a href=\"https://mvsocialservice.github.io/all-india-smart-hub/\" target=\"_blank\" rel=\"noopener noreferrer\">Explore Website Builder</a>';var close=box.querySelector('button');close.hidden=true;close.onclick=function(){box.remove();};window.setTimeout(function(){if(box.isConnected)close.hidden=false;},5000);}function schedulePair(){window.setTimeout(showAd,180000);window.setTimeout(showAd,900000);}schedulePair();window.setInterval(schedulePair,1800000);})();";
+  const tag = '<script nonce="' + nonce + '">' + script + '</script>';
+  let html = input;
+  if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, tag + '</body>');
+  else html += tag;
+  return { html, nonce };
+}
+
 async function generateHTML(
   business: string,
   idea: string,
@@ -131,7 +146,7 @@ fake reviews, fake addresses or fake payment information.
   if (!html.toLowerCase().includes("<html") || !html.toLowerCase().includes("</html>")) {
     throw new Error("AI did not return valid HTML. Please try again.");
   }
-  return addCreatorCredit(html);
+  return html;
 }
 
 async function reviseHTML(existingHtml:string, changeRequest:string, business:string, category:string, language:string, templateId:string|null){
@@ -141,7 +156,7 @@ async function reviseHTML(existingHtml:string, changeRequest:string, business:st
  Do not add fake contact details, reviews, addresses or payment information. Return complete HTML with embedded CSS, no markdown fences.`;
  let html=await geminiText(prompt,0.5,8192);
  html=html.replace(/^```html\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
- if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return addCreatorCredit(html);
+ if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return html;
 }
 
 async function saveSite(
@@ -456,7 +471,8 @@ async function customerRevise(body:any){
  const {data:order,error}=await db.from("orders").select("*").eq("access_token",token).eq("status","approved").maybeSingle();if(error||!order||!order.access_expires_at||new Date(order.access_expires_at).getTime()<Date.now())throw new Error("Approved active order required.");
  const slug=String(body.site_slug||"");const change=String(body.change_request||"").trim();if(!slug||change.length<5||change.length>2000)throw new Error("Enter website changes (5 to 2000 characters).");
  const {data:site,error:siteError}=await db.from("public_sites").select("*").eq("slug",slug).eq("order_id",order.id).maybeSingle();if(siteError||!site)throw new Error("Website not found for this order.");
- const html=await reviseHTML(site.html,change,site.business_name,site.category||"Business",String(body.language||order.language||"English"),site.template_id||null);
+ const revised=await reviseHTML(site.html,change,site.business_name,site.category||"Business",String(body.language||order.language||"English"),site.template_id||null);
+ const html=order.plan==="Ad-Free"?stripCreatorCredit(revised):addCreatorCredit(revised);
  const {error:updateError}=await db.from("public_sites").update({html,published:false,expires_at:null,updated_at:new Date().toISOString()}).eq("slug",slug).eq("order_id",order.id);if(updateError)throw new Error("Could not save website changes.");
  return {success:true,html,slug,republish_required:true};
 }
@@ -503,13 +519,14 @@ async function customerGenerate(body: any) {
   if (countError) throw new Error("Could not check daily build limit.");
   if ((count || 0) >= 1) throw new Error("Daily website building limit reached.");
 
-  const html = await generateHTML(
+  const generated = await generateHTML(
     String(body.business_name || order.business_name || "My Website"),
     String(body.website_idea || order.website_idea || ""),
     String(body.category || order.category || "Business"),
     String(body.language || order.language || "English"),
     templateId
   );
+  const html = order.plan === "Ad-Free" ? stripCreatorCredit(generated) : addCreatorCredit(generated);
 
   const business = String(body.business_name || order.business_name || "My Website");
   const category = String(body.category || order.category || "Business");
@@ -558,7 +575,7 @@ Deno.serve(async (req: Request) => {
 
       const { data, error } = await db
         .from("public_sites")
-        .select("html")
+        .select("html,order_id")
         .eq("slug", slug)
         .eq("published", true)
         .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
@@ -571,11 +588,22 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      return new Response(data.html, {
+      const { data: order } = await db.from("orders").select("plan").eq("id", data.order_id).maybeSingle();
+      if (order?.plan === "Ad-Free") {
+        return new Response(stripCreatorCredit(data.html), {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src https: data:; script-src 'none'; style-src 'unsafe-inline' https:; img-src https: data:; frame-ancestors *"
+          }
+        });
+      }
+      const promoted = addHouseAds(data.html);
+      return new Response(promoted.html, {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
           "X-Content-Type-Options": "nosniff",
-          "Content-Security-Policy": "default-src https: data:; script-src 'none'; style-src 'unsafe-inline' https:; img-src https: data:; frame-ancestors *"
+          "Content-Security-Policy": "default-src https: data:; script-src 'nonce-\${promoted.nonce}'; style-src 'unsafe-inline' https:; img-src https: data:; frame-ancestors *"
         }
       });
     }
