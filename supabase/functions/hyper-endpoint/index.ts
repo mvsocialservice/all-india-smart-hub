@@ -93,11 +93,11 @@ async function geminiText(prompt: string, temperature = 0.7, maxOutputTokens = 8
 
 function addCreatorCredit(input: string) {
   const credit = '<div id="ram-meet-credit" style="display:block;width:100%;text-align:center;margin:10px auto 18px;padding:6px 12px;font:700 13px/1.4 Arial,sans-serif;letter-spacing:1.2px;color:#8fefff;text-shadow:0 0 10px #00cfff55">Ram Meet</div>';
-  let html = input.replace(/<div\\s+id=["']ram-meet-credit["'][\\s\\S]*?<\\/div>/gi, "");
-  if (/<\\/h1\\s*>/i.test(html)) {
-    html = html.replace(/<\\/h1\\s*>/i, match => match + credit);
-  } else if (/<body\\b[^>]*>/i.test(html)) {
-    html = html.replace(/<body\\b[^>]*>/i, match => match + credit);
+  let html = input.replace(/<div\s+id=["']ram-meet-credit["'][\s\S]*?<\/div>/gi, "");
+  if (/<\/h1\s*>/i.test(html)) {
+    html = html.replace(/<\/h1\s*>/i, match => match + credit);
+  } else if (/<body\b[^>]*>/i.test(html)) {
+    html = html.replace(/<body\b[^>]*>/i, match => match + credit);
   } else {
     html += credit;
   }
