@@ -441,5 +441,26 @@ async function toggleCustomerSite(slug,published){
 }
 async function decide(id,decision){try{await api({action:"admin_decision",order_id:id,decision},adminSession.access_token);await loadAdmin()}catch(e){msg("adminMsg",e.message,"error")}}
 async function decideService(id,decision){try{await api({action:"admin_service_decision",request_id:id,decision},adminSession.access_token);await loadAdmin()}catch(e){msg("adminMsg",e.message,"error")}}
-setLanguage("gu");document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!HOME_SECTIONS.includes(s.id)));$("demo").classList.add("wizard-hidden");$("dashboardNav").classList.add("wizard-hidden");restoreOwnerSession();
+const liveSiteSlug = new URLSearchParams(window.location.search).get("site");
+if (liveSiteSlug) {
+  document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#080611;color:#f7f1ff;font:16px system-ui;padding:24px;text-align:center">તમારી Website લોડ થઈ રહી છે...</main>';
+  fetch(FUNCTION_URL + "?site_data=" + encodeURIComponent(liveSiteSlug), { cache: "no-store" })
+    .then(async response => {
+      const result = await response.json();
+      if (!response.ok || !result.html) throw new Error(result.error || "આ Website અત્યારે ઉપલબ્ધ નથી.");
+      document.open();
+      document.write(result.html);
+      document.close();
+    })
+    .catch(error => {
+      document.body.textContent = "Website લોડ થઈ શકી નથી: " + error.message;
+      document.body.style.cssText = "min-height:100vh;display:grid;place-items:center;background:#080611;color:#fff;font:16px system-ui;padding:24px;text-align:center";
+    });
+} else {
+  setLanguage("gu");
+  document.querySelectorAll("main>section").forEach(section => section.classList.toggle("wizard-hidden", !HOME_SECTIONS.includes(section.id)));
+  $("demo").classList.add("wizard-hidden");
+  $("dashboardNav").classList.add("wizard-hidden");
+  restoreOwnerSession();
+}
 </script></body></html>
