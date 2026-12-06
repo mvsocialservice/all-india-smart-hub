@@ -124,15 +124,22 @@ async function generateHTML(
   idea: string,
   category: string,
   language: string,
-  templateId: string | null = null
+  templateId: string | null = null,
+  contactDetails: Record<string, string> = {}
 ) {
-  const prompt = `
+  const contactText = Object.entries(contactDetails)
+    .filter(([_, value]) => String(value || "").trim())
+    .map(([key, value]) => \`\${key}: \${String(value).trim().slice(0, 240)}\`)
+    .join("\n") || "No contact details supplied.";
+  const prompt = \`
 Create a complete, professional, responsive business website in HTML.
-Business name: ${business}
-Category: ${category}
-Language: ${language}
-Design template: ${templateId || "Owner-selected default"}
-Requirements: ${idea}
+Business name: \${business}
+Category: \${category}
+Language: \${language}
+Design template: \${templateId || "Owner-selected default"}
+Customer-provided public contact details (use only these exact details; do not invent any):
+\${contactText}
+Requirements: \${idea}
 
 Return ONLY complete HTML code. Include CSS inside style tags.
 Use mobile responsive design. Make it attractive and functional. For Basic templates use clean flat layouts. For Premium templates create a distinctive 3D visual style with layered depth, perspective, animated gradients and responsive 3D effects.
@@ -477,10 +484,12 @@ async function customerRevise(body:any){
  return {success:true,html,slug,republish_required:true};
 }
 async function checkServiceStatus(body:any){
- const orderId=Number(body.order_id);const email=String(body.email||"").trim();if(!Number.isSafeInteger(orderId)||orderId<=0||!email)throw new Error("Order ID and email required.");
- const {data:order,error}=await db.from("orders").select("id,customer_email").eq("id",orderId).eq("customer_email",email).maybeSingle();if(error||!order)throw new Error("Order not found.");
+ const orderId=Number(body.order_id);const mobile=String(body.mobile||"").trim();
+ if(!Number.isSafeInteger(orderId)||orderId<=0||!/^\d{10}$/.test(mobile))throw new Error("Order ID અને 10-digit mobile number જરૂરી છે.");
+ const {data:order,error}=await db.from("orders").select("id,mobile").eq("id",orderId).eq("mobile",mobile).maybeSingle();
+ if(error||!order)throw new Error("Order not found. Order ID અને mobile number તપાસો.");
  const {data:sites}=await db.from("public_sites").select("slug,business_name,published,expires_at").eq("order_id",orderId).order("created_at",{ascending:false}).limit(10);
- return {sites:(sites||[]).map((s:any)=>({...s,public_url:s.published?`${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(s.slug)}`:null}))};
+ return {sites:(sites||[]).map((s:any)=>({...s,public_url:s.published?\`\${URL}/functions/v1/hyper-endpoint?site=\${encodeURIComponent(s.slug)}\`:null}))};
 }
 async function customerGenerate(body: any) {
   const token = String(body.access_token || "");
@@ -524,7 +533,8 @@ async function customerGenerate(body: any) {
     String(body.website_idea || order.website_idea || ""),
     String(body.category || order.category || "Business"),
     String(body.language || order.language || "English"),
-    templateId
+    templateId,
+    Object.fromEntries(["mobile","email","whatsapp","address","instagram","other"].map((key) => [key, String(body.contact_details?.[key] || "").trim().slice(0, 240)]))
   );
   const html = order.plan === "Ad-Free" ? stripCreatorCredit(generated) : addCreatorCredit(generated);
 
