@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mvsocialservice.github.io/all-india-smart-hub/sitemap.xml
+Sitemap: https://ezedznmmzhojcrickrat.supabase.co/functions/v1/hyper-endpoint?sitemap=1
