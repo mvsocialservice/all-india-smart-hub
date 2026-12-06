@@ -604,7 +604,7 @@ Deno.serve(async (req: Request) => {
 
       const { data: order, error } = await db
         .from("orders")
-        .select("id,plan,amount,status,customer_email,access_token,access_expires_at,premium_design_approved")
+        .select("id,plan,amount,status,mobile,customer_email,access_token,access_expires_at,premium_design_approved,selected_design")
         .eq("id", orderId)
         .eq("mobile", mobile)
         .maybeSingle();
