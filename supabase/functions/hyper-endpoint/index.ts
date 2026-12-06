@@ -534,7 +534,7 @@ Deno.serve(async (req: Request) => {
   try {
     if (req.method === "GET") {
       const slug = new URL(req.url).searchParams.get("site");
-      if (!slug) return new Response("M.V. SMART HUB", { headers: cors });
+      if (!slug) return new Response("M.V. SMART WORK", { headers: cors });
 
       const { data, error } = await db
         .from("public_sites")
