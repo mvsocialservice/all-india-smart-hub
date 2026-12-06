@@ -286,22 +286,25 @@ function selectHomeDesign(id,el){selectedTemplate=id;document.querySelectorAll("
 async function openDemo(){
  showPage("demo");
  if(demoLoading)return;
- if(localStorage.getItem(DEMO_USED_KEY)==="1"){
-  msg("demoMsg","આ બ્રાઉઝરમાં મફત Demo પહેલેથી વપરાઈ ગયો છે. વધુ સુવિધા માટે Premium અથવા Ultimate પ્લાન પસંદ કરો.","error");
+ const ownerMode=Boolean(adminSession&&adminSession.access_token);
+ if(!ownerMode&&localStorage.getItem(DEMO_USED_KEY)==="1"){
+  msg("demoMsg","You have already used your free demo. Please continue with a plan to unlock the AI Website Builder.","error");
   return;
  }
  demoLoading=true;
- msg("demoMsg","તમારો મફત Demo તૈયાર થઈ રહ્યો છે...","success");
+ msg("demoMsg",ownerMode?"Owner Unlimited Demo તૈયાર થઈ રહ્યો છે...":"તમારો મફત Demo તૈયાર થઈ રહ્યો છે...","success");
  let demoId=localStorage.getItem(DEMO_ID_KEY);
- if(!demoId){demoId=crypto.randomUUID();localStorage.setItem(DEMO_ID_KEY,demoId)}
+ if(!demoId&&!ownerMode){demoId=crypto.randomUUID();localStorage.setItem(DEMO_ID_KEY,demoId)}
  try{
-  const out=await api({action:"demo_generate",demo_id:demoId,business_name:"M.V. SMART WORK Demo",category:"Website Builder",website_idea:"Create a beautiful modern business website preview that demonstrates a homepage, services, about section and contact section. Use Gujarati language and a premium professional design.",language:"Gujarati"});
+  const payload={action:ownerMode?"owner_demo_generate":"demo_generate",business_name:"M.V. SMART WORK Demo",category:"Website Builder",website_idea:"Create a beautiful modern business website preview that demonstrates a homepage, services, about section and contact section. Use Gujarati language and a premium professional design.",language:"Gujarati"};
+  if(!ownerMode)payload.demo_id=demoId;
+  const out=await api(payload,ownerMode?adminSession.access_token:"");
   $("demoPreview").srcdoc=out.html;
   $("demoResult").classList.remove("hidden");
-  localStorage.setItem(DEMO_USED_KEY,"1");
-  msg("demoMsg","તમારો મફત Demo તૈયાર છે. નીચે Preview જુઓ.","success");
+  if(!ownerMode)localStorage.setItem(DEMO_USED_KEY,"1");
+  msg("demoMsg",ownerMode?"Owner Unlimited Demo તૈયાર છે. તમે ફરીથી પણ Demo બનાવી શકો છો.":"તમારો મફત Demo તૈયાર છે. નીચે Preview જુઓ.","success");
  }catch(e){
-  if(/already used|already been used|Demo એક વાર/i.test(e.message))localStorage.setItem(DEMO_USED_KEY,"1");
+  if(!ownerMode&&/already used|already been used|Demo એક વાર/i.test(e.message))localStorage.setItem(DEMO_USED_KEY,"1");
   msg("demoMsg",e.message,"error");
  }finally{demoLoading=false}
 }
