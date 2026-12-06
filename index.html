@@ -125,6 +125,17 @@ footer{border-color:#24445c;color:#9ab7c9}
 @media(prefers-reduced-motion:reduce){.hero:before{animation:none}}
 
 
+/* Reference-style two-column Basic / Premium design gallery */
+#designMenu .design-categories{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start}
+#designMenu .design-group{display:flex;flex-direction:column;gap:12px;min-width:0}
+#designMenu .design-group-title{font-size:clamp(14px,2vw,21px);font-weight:900;color:#f3fbff;margin:0 0 2px;letter-spacing:.3px}
+#designMenu .home-design-choice{padding:9px!important;gap:5px!important;border-radius:15px!important;min-height:0!important}
+#designMenu .home-design-choice .sample{aspect-ratio:1.48!important;border-radius:10px!important;margin:0 0 3px!important}
+#designMenu .home-design-choice h3{font-size:clamp(12px,1.55vw,17px)!important;line-height:1.25!important;margin:3px 0 0!important}
+#designMenu .home-design-choice p{font-size:clamp(10px,1.2vw,13px)!important;line-height:1.3!important}
+#designMenu .home-design-choice small{font-size:clamp(10px,1.2vw,12px)!important;padding:4px 8px!important}
+@media(max-width:700px){#designMenu .design-categories{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#designMenu .design-group{gap:10px}#designMenu .home-design-choice{padding:7px!important}#designMenu .design-group-title{font-size:14px}}
+
 /* Brand credit + clean full website design previews */
 .brand-tag{font-size:12px!important;letter-spacing:.8px!important;font-weight:800;color:#8fefff!important;margin-top:3px;text-shadow:0 0 12px #00d9ff55}
 #designMenu .home-design-choice{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:15px!important;min-width:0!important}
@@ -195,23 +206,36 @@ function showPage(id){const home=HOME_SECTIONS.includes(id);const isDemo=id==="d
 function choosePlan(p){$("plan").value=p;updateOrderSummary();msg("homePlanMsg","પસંદ કરેલો પ્લાન: "+p+" • હવે નીચે Design પસંદ કરો.","success")}
 function renderHomeDesignPreviews(){
  const art={
-  "basic-1":["#f7fbff","#dcecff","#2563eb","CLEAN BUSINESS"],
-  "basic-2":["#f4fff9","#d9f7e8","#087f5b","BUSINESS"],
-  "basic-3":["#fff8f2","#ffe5d0","#c05621","PORTFOLIO"],
-  "basic-4":["#fff9ec","#f9e7b6","#9a6700","ONLINE STORE"],
-  "basic-5":["#f7f5ff","#e7ddff","#6941c6","SERVICES"],
-  "premium-1":["#071c2e","#123f60","#20e5d4","AURORA 3D"],
-  "premium-2":["#100d2d","#35216e","#c084fc","GALAXY 3D"],
-  "premium-3":["#0b2130","#14516a","#8be9ff","CRYSTAL 3D"],
-  "premium-4":["#190c2b","#4b155e","#ff4fd8","NEON 3D"],
-  "premium-5":["#091b35","#183e70","#ffc66d","ORBIT 3D"]
+  "basic-1":["#eff8ff","#b9dcff","#2674cf","BASIC 3D • SIMPLE","🏔️"],
+  "basic-2":["#f4f4f4","#d7d9e2","#687080","BASIC 3D • CLASSIC","💻"],
+  "basic-3":["#eaffef","#75c98b","#15834b","BASIC 3D • ECO","📈"],
+  "basic-4":["#fffdf7","#f4e8d1","#6e6254","BASIC 3D • MINIMAL","📷"],
+  "basic-5":["#eafff2","#83d9aa","#15965a","BASIC 3D • STORE","🛒"],
+  "premium-1":["#071c2e","#123f60","#20e5d4","CRYSTAL 3D","🎧"],
+  "premium-2":["#100d2d","#35216e","#c084fc","GALAXY 3D","✈️"],
+  "premium-3":["#0b2130","#14516a","#8be9ff","ORBIT 3D","🎮"],
+  "premium-4":["#32120b","#87341b","#ff9a36","PREMIUM 3D","🍔"],
+  "premium-5":["#190c2b","#4b155e","#ff4fd8","CYBER 3D","🦌"]
  };
- document.querySelectorAll(".home-design-choice").forEach((card,i)=>{
+ const cards=[...document.querySelectorAll(".home-design-choice")];
+ const grid=cards[0]?.parentElement;
+ if(grid&&!grid.classList.contains("design-categories")){
+  grid.classList.add("design-categories");
+  const basic=document.createElement("div"),premium=document.createElement("div");
+  basic.className="design-group basic-group";premium.className="design-group premium-group";
+  basic.innerHTML='<h3 class="design-group-title">BASIC DESIGNS</h3>';
+  premium.innerHTML='<h3 class="design-group-title">PREMIUM DESIGNS</h3>';
+  cards.forEach(card=>(card.dataset.design.startsWith("premium-")?premium:basic).appendChild(card));
+  grid.replaceChildren(basic,premium);
+ }
+ cards.forEach((card,i)=>{
   const id=card.dataset.design,p=art[id];if(!p)return;
-  const premium=id.startsWith("premium-"),ink=premium?"#f4fbff":"#17243b",panel=premium?"#ffffff16":"#ffffff",muted=premium?"#c8d7ef":"#718096";
-  card.querySelector(".sample").innerHTML='<svg viewBox="0 0 360 190" role="img" aria-label="'+p[3]+' website design preview" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><linearGradient id="a'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[2]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs><rect width="360" height="190" rx="15" fill="url(#g'+i+')"/><circle cx="310" cy="42" r="'+(premium?48:30)+'" fill="'+p[2]+'" opacity=".18"/><rect x="13" y="12" width="334" height="166" rx="10" fill="'+panel+'" stroke="'+p[2]+'" stroke-opacity=".5"/><rect x="13" y="12" width="334" height="25" rx="10" fill="'+(premium?"#ffffff20":"#e9eef7")+'"/><circle cx="27" cy="24" r="3" fill="#ff6b6b"/><circle cx="38" cy="24" r="3" fill="#ffc857"/><circle cx="49" cy="24" r="3" fill="#36c98f"/><rect x="65" y="21" width="80" height="5" rx="2.5" fill="'+p[2]+'" opacity=".8"/><rect x="263" y="20" width="20" height="5" rx="2.5" fill="'+muted+'"/><rect x="291" y="20" width="38" height="5" rx="2.5" fill="'+muted+'"/><text x="28" y="62" font-size="8" font-weight="700" letter-spacing="1.2" fill="'+p[2]+'">'+p[3]+'</text><text x="28" y="84" font-size="16" font-weight="800" fill="'+ink+'">Build your future</text><text x="28" y="98" font-size="7" fill="'+muted+'">A beautiful website for your brand</text><rect x="28" y="111" width="72" height="18" rx="6" fill="url(#a'+i+')"/><text x="39" y="123" font-size="7" font-weight="700" fill="#ffffff">Explore now</text><rect x="215" y="53" width="111" height="75" rx="9" fill="url(#a'+i+')" opacity=".95"/><circle cx="270" cy="87" r="'+(premium?24:18)+'" fill="#ffffff" opacity="'+(premium?".24":".38")+'"/><rect x="28" y="145" width="90" height="17" rx="5" fill="'+p[2]+'" opacity=".13"/><rect x="126" y="145" width="90" height="17" rx="5" fill="'+p[2]+'" opacity=".20"/><rect x="224" y="145" width="102" height="17" rx="5" fill="'+p[2]+'" opacity=".13"/></svg>';
+  const premium=id.startsWith("premium-"),ink=premium?"#f4fbff":"#17243b",muted=premium?"#c8d7ef":"#52677f";
+  const icon=p[4];
+  card.querySelector(".sample").innerHTML='<svg viewBox="0 0 360 190" role="img" aria-label="'+p[3]+' full website preview" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><linearGradient id="accent'+i+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[2]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs><rect width="360" height="190" rx="16" fill="url(#bg'+i+')"/><rect x="12" y="11" width="336" height="168" rx="12" fill="'+(premium?"#ffffff12":"#ffffff")+'" stroke="'+p[2]+'" stroke-opacity=".7" stroke-width="1.5"/><rect x="12" y="11" width="336" height="25" rx="10" fill="'+(premium?"#ffffff22":"#e8edf5")+'"/><circle cx="27" cy="23" r="3.2" fill="#ff6b6b"/><circle cx="39" cy="23" r="3.2" fill="#ffc857"/><circle cx="51" cy="23" r="3.2" fill="#36c98f"/><rect x="68" y="20" width="82" height="6" rx="3" fill="'+p[2]+'"/><rect x="266" y="19" width="20" height="6" rx="3" fill="'+muted+'"/><rect x="294" y="19" width="39" height="6" rx="3" fill="'+muted+'"/><text x="27" y="58" font-size="9" font-weight="800" letter-spacing="1" fill="'+p[2]+'">'+p[3]+'</text><text x="27" y="83" font-size="17" font-weight="800" fill="'+ink+'">Build your future</text><text x="27" y="98" font-size="8" fill="'+muted+'">A beautiful website for your brand</text><rect x="27" y="110" width="75" height="19" rx="7" fill="url(#accent'+i+')"/><text x="39" y="123" font-size="8" font-weight="700" fill="#fff">Explore now</text><rect x="220" y="48" width="108" height="80" rx="10" fill="url(#accent'+i+')"/><text x="274" y="105" text-anchor="middle" font-size="48">'+icon+'</text><rect x="27" y="145" width="87" height="17" rx="5" fill="'+p[2]+'" opacity=".16"/><rect x="122" y="145" width="87" height="17" rx="5" fill="'+p[2]+'" opacity=".24"/><rect x="217" y="145" width="111" height="17" rx="5" fill="'+p[2]+'" opacity=".16"/></svg>';
  });
 }
+
 function updateOrderSummary(){const p=$("plan")?.value||"Premium";const design=selectedTemplate||"";const fee=design.startsWith("premium-")?20:0;const base=p==="Premium"?399:499;const name=templates.find(x=>x[0]===design)?.[1]||"Design પસંદ કરો";const el=$("orderSummary");if(el)el.textContent=design?("પ્લાન: "+p+" ₹"+base+" • Design: "+name+" • Design Fee: ₹"+fee+" • કુલ પેમેન્ટ: ₹"+(base+fee)):"Page 1 પર પાછા જઈને Design પસંદ કરો.";}
 const DEMO_ID_KEY="mvsh_demo_id_v1",DEMO_USED_KEY="mvsh_demo_used_v1";
 let demoLoading=false;
