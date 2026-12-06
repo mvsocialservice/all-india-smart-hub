@@ -55,6 +55,42 @@ async function getAdmin(req: Request) {
   return data.user;
 }
 
+async function geminiText(prompt: string, temperature = 0.7, maxOutputTokens = 8192) {
+  if (!GEMINI_KEY) throw new Error("Gemini API key is not configured.");
+  let lastError = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature, maxOutputTokens }
+        })
+      }
+    );
+    const raw = await response.text();
+    let result: any = {};
+    try { result = raw ? JSON.parse(raw) : {}; }
+    catch { result = { error: { message: raw.slice(0, 300) } }; }
+
+    if (response.ok) {
+      const output = result?.candidates?.[0]?.content?.parts
+        ?.map((p: { text?: string }) => p.text || "").join("") || "";
+      if (!output.trim()) throw new Error("Gemini returned an empty response. Please try again.");
+      return output;
+    }
+
+    lastError = String(result?.error?.message || `HTTP ${response.status}`);
+    const retryable = [429, 500, 502, 503, 504].includes(response.status);
+    console.error("Gemini request failed:", response.status, lastError.slice(0, 240));
+    if (!retryable || attempt === 2) break;
+    await new Promise(resolve => setTimeout(resolve, 900 * (attempt + 1)));
+  }
+  throw new Error("Gemini AI અત્યારે જવાબ આપી શકતું નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.");
+}
+
 async function generateHTML(
   business: string,
   idea: string,
@@ -62,8 +98,6 @@ async function generateHTML(
   language: string,
   templateId: string | null = null
 ) {
-  if (!GEMINI_KEY) throw new Error("Gemini API key is not configured.");
-
   const prompt = `
 Create a complete, professional, responsive business website in HTML.
 Business name: ${business}
@@ -77,53 +111,26 @@ Use mobile responsive design. Make it attractive and functional. For Basic templ
 Do not include markdown fences. Do not claim fake contact details,
 fake reviews, fake addresses or fake payment information.
 `;
-
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
-      })
-    }
-  );
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    console.error("Gemini error:", JSON.stringify(result));
-    throw new Error("AI service is temporarily unavailable. Please try again.");
-  }
-
-  let html = result?.candidates?.[0]?.content?.parts
-    ?.map((p: { text?: string }) => p.text || "")
-    .join("") || "";
-
+  let html = await geminiText(prompt, 0.7, 8192);
   html = html.replace(/^```html\s*/i, "")
     .replace(/^```\s*/i, "")
     .replace(/\s*```$/, "").trim();
-
-  if (!html.toLowerCase().includes("<html") ||
-      !html.toLowerCase().includes("</html>")) {
+  if (!html.toLowerCase().includes("<html") || !html.toLowerCase().includes("</html>")) {
     throw new Error("AI did not return valid HTML. Please try again.");
   }
-
   return html;
 }
 
 async function reviseHTML(existingHtml:string, changeRequest:string, business:string, category:string, language:string, templateId:string|null){
- if(!GEMINI_KEY)throw new Error("Gemini API key is not configured.");
  const prompt=`Update this existing responsive website. Keep its identity and existing useful content, apply the requested changes, and return the complete updated HTML only.
  Business: ${business}\nCategory: ${category}\nLanguage: ${language}\nDesign template: ${templateId||"existing design"}\nRequested changes: ${changeRequest}\n
  Existing HTML follows:\n${existingHtml.slice(0,28000)}\n
  Do not add fake contact details, reviews, addresses or payment information. Return complete HTML with embedded CSS, no markdown fences.`;
- const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:8192}})});
- const result=await response.json();if(!response.ok)throw new Error("AI service is temporarily unavailable.");
- let html=result?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||"").join("")||"";html=html.replace(/^```html\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
+ let html=await geminiText(prompt,0.5,8192);
+ html=html.replace(/^```html\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
  if(!html.toLowerCase().includes("<html")||!html.toLowerCase().includes("</html>"))throw new Error("AI did not return valid HTML.");return html;
 }
+
 async function saveSite(
   html: string,
   business: string,
