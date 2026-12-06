@@ -603,7 +603,7 @@ Deno.serve(async (req: Request) => {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
           "X-Content-Type-Options": "nosniff",
-          "Content-Security-Policy": "default-src https: data:; script-src 'nonce-\${promoted.nonce}'; style-src 'unsafe-inline' https:; img-src https: data:; frame-ancestors *"
+          "Content-Security-Policy": "default-src https: data:; script-src 'nonce-" + promoted.nonce + "'; style-src 'unsafe-inline' https:; img-src https: data:; frame-ancestors *"
         }
       });
     }
