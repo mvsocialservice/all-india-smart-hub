@@ -125,16 +125,18 @@ footer{border-color:#24445c;color:#9ab7c9}
 @media(prefers-reduced-motion:reduce){.hero:before{animation:none}}
 
 
-/* Reference-style two-column Basic / Premium design gallery */
-#designMenu .design-categories{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start}
-#designMenu .design-group{display:flex;flex-direction:column;gap:12px;min-width:0}
-#designMenu .design-group-title{font-size:clamp(14px,2vw,21px);font-weight:900;color:#f3fbff;margin:0 0 2px;letter-spacing:.3px}
-#designMenu .home-design-choice{padding:9px!important;gap:5px!important;border-radius:15px!important;min-height:0!important}
-#designMenu .home-design-choice .sample{aspect-ratio:1.48!important;border-radius:10px!important;margin:0 0 3px!important}
-#designMenu .home-design-choice h3{font-size:clamp(12px,1.55vw,17px)!important;line-height:1.25!important;margin:3px 0 0!important}
-#designMenu .home-design-choice p{font-size:clamp(10px,1.2vw,13px)!important;line-height:1.3!important}
-#designMenu .home-design-choice small{font-size:clamp(10px,1.2vw,12px)!important;padding:4px 8px!important}
-@media(max-width:700px){#designMenu .design-categories{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#designMenu .design-group{gap:10px}#designMenu .home-design-choice{padding:7px!important}#designMenu .design-group-title{font-size:14px}}
+/* Explicit two-column gallery layout: stable on every screen */
+#designMenu .design-categories{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:start!important;width:100%}
+#designMenu .design-group{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important;width:100%}
+#designMenu .design-group-title{display:block!important;font-size:clamp(13px,2.6vw,20px)!important;font-weight:900!important;color:#f3fbff!important;margin:0 0 4px!important;white-space:nowrap!important}
+#designMenu .home-design-choice{display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;padding:7px!important;gap:5px!important;overflow:hidden!important}
+#designMenu .home-design-choice .sample{width:100%!important;height:auto!important;aspect-ratio:1.48!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+#designMenu .home-design-choice .sample svg{width:100%!important;height:100%!important;display:block!important}
+#designMenu .home-design-choice h3{position:static!important;font-size:clamp(11px,2vw,16px)!important;line-height:1.25!important;margin:3px 0 0!important;white-space:normal!important}
+#designMenu .home-design-choice p{font-size:clamp(10px,1.7vw,13px)!important;line-height:1.3!important;margin:0!important}
+#designMenu .home-design-choice small{align-self:flex-start!important;font-size:clamp(9px,1.7vw,12px)!important;padding:4px 7px!important;margin:2px 0 0!important}
+@media(max-width:420px){#designMenu .design-categories{gap:8px!important}#designMenu .design-group{gap:9px!important}#designMenu .home-design-choice{padding:5px!important}#designMenu .design-group-title{font-size:12px!important}}
+
 
 /* Brand credit + clean full website design previews */
 .brand-tag{font-size:12px!important;letter-spacing:.8px!important;font-weight:800;color:#8fefff!important;margin-top:3px;text-shadow:0 0 12px #00d9ff55}
@@ -167,18 +169,19 @@ footer{border-color:#24445c;color:#9ab7c9}
 <main><section class="hero" id="home"><div class="orb"></div><div class="wrap"><div class="actions demo-launch"><button class="btn" onclick="openDemo()">▶ Live Demo — 1 વાર મફત</button></div><span class="pill">M.V. SMART HUB • AI WEBSITE STUDIO</span><h1 data-i="hero">તમારી કલ્પનાનું Website AI થી બનાવો</h1><p data-i="intro">પ્લાન પસંદ કરો, પેમેન્ટની Owner દ્વારા ચકાસણી કરાવો અને પછી તમારી પસંદગીની Design સાથે Website બનાવો.</p></div></section>
 <section id="demo"><div class="wrap"><div class="heading"><h2>મફત AI Website Demo</h2><p class="muted">Live Demo બટન દબાવતા જ નમૂનાની Website ખુલશે. કોઈ ફોર્મ કે પેમેન્ટ નહીં. ફક્ત Preview જોઈ શકશો.</p></div><div class="card"><p id="demoMsg" class="status">Demo જોવા માટે ઉપરનું Live Demo બટન દબાવો.</p><div id="demoResult" class="hidden"><h3>તમારી મફત Demo Website — ફક્ત Preview</h3><iframe id="demoPreview" class="preview" title="Read only demo website" sandbox="allow-scripts allow-forms"></iframe><div class="grid demo-locks"><div class="note">Edit — Demo માં બંધ</div><div class="note">Download / Copy — Demo માં બંધ</div><div class="note">Live Publish — Demo માં બંધ</div></div><p class="muted">સંપૂર્ણ AI Builder માટે Premium અથવા Ultimate પ્લાન પસંદ કરો.</p><button class="btn" onclick="showPage('plans')">પ્લાન જુઓ</button></div></div></div></section>
 <section id="plans"><div class="wrap"><div class="heading"><h2 data-i="plansTitle">સરળ અને સ્પષ્ટ પ્લાન</h2><p data-i="plansSub">Payment પછી Owner મંજૂરી આપે ત્યારે જ AI Builder ખુલશે.</p></div><div class="grid"><article class="card"><span class="pill">PREMIUM</span><h3>Premium</h3><div class="price">₹399</div><p class="muted" data-i="twoDays">2 દિવસ • AI Website Builder</p><button class="btn" onclick="choosePlan('Premium')" data-i="choose">પસંદ કરો</button></article><article class="card"><span class="pill">ULTIMATE</span><h3>Ultimate</h3><div class="price">₹499</div><p class="muted" data-i="fiveDays">5 દિવસ • AI Website Builder</p><button class="btn" onclick="choosePlan('Ultimate')" data-i="choose">પસંદ કરો</button></article></div><p id="homePlanMsg" class="status" aria-live="polite">પહેલા તમારો પ્લાન પસંદ કરો.</p></div></section>
-<section id="designMenu"><div class="wrap"><div class="heading"><h2>Design Menu</h2><p class="muted">તમને ગમતી Design અહીં પસંદ કરો. પસંદ કરેલી Design Page 2 ના AI Builder માં આપમેળે પસંદ થશે.</p></div><div class="grid">
+<section id="designMenu"><div class="wrap"><div class="heading"><h2>Design Menu</h2><p class="muted">તમને ગમતી Design અહીં પસંદ કરો. પસંદ કરેલી Design Page 2 ના AI Builder માં આપમેળે પસંદ થશે.</p></div><div class="design-categories"><div class="design-group basic-group"><h3 class="design-group-title">BASIC DESIGNS</h3>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="basic-1" onclick="selectHomeDesign('basic-1',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('basic-1',this)}"><div class="sample"></div><h3>Basic • Clean</h3><p class="muted">સાદી Business Website</p><small>Basic • Free</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="basic-2" onclick="selectHomeDesign('basic-2',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('basic-2',this)}"><div class="sample"></div><h3>Basic • Business</h3><p class="muted">Business અને Services માટે</p><small>Basic • Free</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="basic-3" onclick="selectHomeDesign('basic-3',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('basic-3',this)}"><div class="sample"></div><h3>Basic • Portfolio</h3><p class="muted">Portfolio માટે</p><small>Basic • Free</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="basic-4" onclick="selectHomeDesign('basic-4',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('basic-4',this)}"><div class="sample"></div><h3>Basic • Store</h3><p class="muted">Product Store માટે</p><small>Basic • Free</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="basic-5" onclick="selectHomeDesign('basic-5',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('basic-5',this)}"><div class="sample"></div><h3>Basic • Services</h3><p class="muted">Services માટે</p><small>Basic • Free</small></article>
+ </div><div class="design-group premium-group"><h3 class="design-group-title">PREMIUM DESIGNS</h3>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="premium-1" onclick="selectHomeDesign('premium-1',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('premium-1',this)}"><div class="sample"></div><h3>Premium 3D • Aurora</h3><p class="muted">Premium 3D Style</p><small>Premium • ₹20</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="premium-2" onclick="selectHomeDesign('premium-2',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('premium-2',this)}"><div class="sample"></div><h3>Premium 3D • Galaxy</h3><p class="muted">Galaxy Style</p><small>Premium • ₹20</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="premium-3" onclick="selectHomeDesign('premium-3',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('premium-3',this)}"><div class="sample"></div><h3>Premium 3D • Crystal</h3><p class="muted">Crystal Style</p><small>Premium • ₹20</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="premium-4" onclick="selectHomeDesign('premium-4',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('premium-4',this)}"><div class="sample"></div><h3>Premium 3D • Neon</h3><p class="muted">Neon Style</p><small>Premium • ₹20</small></article>
  <article class="card home-design-choice" role="button" tabindex="0" data-design="premium-5" onclick="selectHomeDesign('premium-5',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHomeDesign('premium-5',this)}"><div class="sample"></div><h3>Premium 3D • Orbit</h3><p class="muted">Orbit Style</p><small>Premium • ₹20</small></article>
- </div><p id="homeDesignMsg" class="status" aria-live="polite">હજુ કોઈ Design પસંદ કરી નથી.</p><div class="note">5 Basic Design મફત. 5 Premium 3D Design માટે કુલ ₹20 અને Owner Approval જરૂરી.</div><div class="actions center"><button class="btn" onclick="showPage('order')">આગળ વધો — Page 2</button></div></div></section><section id="importantNotice"><div class="wrap"><div class="heading"><h2>મહત્વપૂર્ણ સૂચનાઓ</h2><p class="muted">ઓર્ડર કરતા પહેલાં આ સૂચનાઓ વાંચો.</p></div><div class="card">
+ </div></div><p id="homeDesignMsg" class="status" aria-live="polite">હજુ કોઈ Design પસંદ કરી નથી.</p><div class="note">5 Basic Design મફત. 5 Premium 3D Design માટે કુલ ₹20 અને Owner Approval જરૂરી.</div><div class="actions center"><button class="btn" onclick="showPage('order')">આગળ વધો — Page 2</button></div></div></section><section id="importantNotice"><div class="wrap"><div class="heading"><h2>મહત્વપૂર્ણ સૂચનાઓ</h2><p class="muted">ઓર્ડર કરતા પહેલાં આ સૂચનાઓ વાંચો.</p></div><div class="card">
 <div class="note"><b>1. પ્લાન:</b> Premium ₹399 (2 દિવસ), Ultimate ₹499 (5 દિવસ).</div>
 <div class="note"><b>2. પેમેન્ટ:</b> UTR અને સાચો Payment Screenshot આપવો જરૂરી છે.</div>
 <div class="note"><b>3. મંજૂરી:</b> Owner ચકાસણી અને મંજૂરી પછી જ Customer AI Builder ખુલશે.</div>
@@ -218,16 +221,6 @@ function renderHomeDesignPreviews(){
   "premium-5":["#190c2b","#4b155e","#ff4fd8","CYBER 3D","🦌"]
  };
  const cards=[...document.querySelectorAll(".home-design-choice")];
- const grid=cards[0]?.parentElement;
- if(grid&&!grid.classList.contains("design-categories")){
-  grid.classList.add("design-categories");
-  const basic=document.createElement("div"),premium=document.createElement("div");
-  basic.className="design-group basic-group";premium.className="design-group premium-group";
-  basic.innerHTML='<h3 class="design-group-title">BASIC DESIGNS</h3>';
-  premium.innerHTML='<h3 class="design-group-title">PREMIUM DESIGNS</h3>';
-  cards.forEach(card=>(card.dataset.design.startsWith("premium-")?premium:basic).appendChild(card));
-  grid.replaceChildren(basic,premium);
- }
  cards.forEach((card,i)=>{
   const id=card.dataset.design,p=art[id];if(!p)return;
   const premium=id.startsWith("premium-"),ink=premium?"#f4fbff":"#17243b",muted=premium?"#c8d7ef":"#52677f";
