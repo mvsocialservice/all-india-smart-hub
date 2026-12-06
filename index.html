@@ -41,6 +41,67 @@ header{box-shadow:0 8px 35px #05040d88}.card,.home-plan,.template{backdrop-filte
 @keyframes hubOrbit{to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(360deg)}}@keyframes hubOrbitReverse{to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(-305deg)}}@keyframes hubFloat{to{transform:translateY(17px) rotateY(12deg) rotateZ(5deg)}}@keyframes hubRing{to{transform:rotateX(72deg) rotateZ(338deg)}}
 @media(max-width:700px){.space-scene:before{width:112vw;height:112vw;top:36%}.space-scene:after{width:82vw;height:82vw;top:36%}.moon{right:-24px;top:128px;width:clamp(120px,34vw,185px);opacity:.82}.hero .orb{display:none!important}.card:hover,.home-plan:hover,.template:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.space-scene:before,.space-scene:after,.moon,.moon:after{animation:none!important}}
+
+/* M.V. SMART HUB — fresh premium tech redesign */
+:root{--bg:#050b16;--panel:#0c1a2b;--line:#24445c;--purple:#38d9e8;--pink:#65a7ff;--text:#f3fbff;--muted:#a9c2d3;--good:#72f0c1}
+body{background:linear-gradient(135deg,#050b16 0%,#07182a 48%,#10102a 100%);font-family:Inter,ui-sans-serif,system-ui,Arial;color:#f3fbff}
+.space-scene{background:radial-gradient(ellipse at 18% 18%,#00d5ff25,transparent 34%),radial-gradient(ellipse at 82% 75%,#745cff30,transparent 40%),linear-gradient(135deg,#050b16,#07182a 52%,#10102a)!important}
+.space-scene:before{border-color:#3ce7ff55;box-shadow:0 0 65px #00d9ff22,inset 0 0 55px #00d9ff12}
+.space-scene:after{border-color:#9c83ff55;box-shadow:0 0 45px #8a65ff22}
+.moon{background:radial-gradient(circle at 28% 23%,#e9ffff 0,#73f2ff 10%,#288bd5 31%,#263b88 59%,#111638 83%,#050b16 100%);box-shadow:inset -25px -20px 45px #020817dd,inset 12px 8px 24px #fff8,0 0 48px #22d3ee88,0 0 125px #3b82f655}
+.moon:after{border-color:#75f4ffbb;border-left-color:#b59cff;border-right-color:#b59cff55;box-shadow:0 0 24px #22d3ee88}
+header{background:#061323eF;border-bottom:1px solid #3bdcf455;box-shadow:0 10px 40px #0008;padding-top:17px;padding-bottom:17px}
+.logo{color:#dffcff;text-shadow:0 0 20px #22d3ee;letter-spacing:2px;font-size:20px}
+header nav a{color:#c2e8f5}
+.hero{min-height:560px;padding:88px 12px 70px}
+.hero .wrap{max-width:900px;padding:38px 24px;border:1px solid #53d9ed38;border-radius:30px;background:linear-gradient(135deg,#0b2035b8,#11112bb8);box-shadow:0 28px 90px #0008,inset 0 1px #ffffff16;backdrop-filter:blur(18px)}
+.pill{border:1px solid #45e7f288;color:#a8f7ff;background:#06283a99;letter-spacing:1.2px}
+h1{background:linear-gradient(100deg,#fff 5%,#8df4ff 48%,#b8a4ff 90%);background-clip:text;color:transparent;text-shadow:0 10px 45px #00c8ff20;letter-spacing:-1.8px}
+.hero p{font-size:clamp(15px,2vw,18px);color:#c0d7e7}
+.btn{border-radius:13px;background:linear-gradient(110deg,#087eae,#14b8c9 58%,#5478ff);box-shadow:0 9px 28px #0891b255;color:#fff}
+.btn.secondary{background:#10263a;border:1px solid #3c718a;color:#d9f8ff;box-shadow:none}
+section{padding:68px 0}
+.heading h2{color:#dffaff;letter-spacing:-.5px}
+.heading p,.muted{color:#a9c2d3}
+.card{background:linear-gradient(145deg,#10253aee,#0a1425ee);border:1px solid #2d5970;border-radius:22px;padding:24px;box-shadow:0 20px 55px #0006,inset 0 1px #ffffff12}
+.card h3{color:#b8f7ff}
+.price{color:#8ef1ff;text-shadow:0 0 22px #00c9e866}
+.home-plans{max-width:660px}
+.home-plan{background:linear-gradient(145deg,#12344acc,#101a38ee);border:1px solid #54dff088;border-radius:20px;transform:none}
+.home-plan strong{color:#a7f5ff}
+.home-plan b{color:#fff;text-shadow:0 0 22px #08cde8}
+.field label{color:#b9f5ff}
+.field input,.field textarea,.field select{background:#061323;border:1px solid #31566e;border-radius:12px}
+.note{background:#102b3c;color:#d4f5ff;border:1px solid #2b6477}
+.template{background:linear-gradient(145deg,#10253a,#0a1425);border:1px solid #315b73;border-radius:17px}
+.template.selected{outline:2px solid #4ce8f2;box-shadow:0 0 28px #12d9e755}
+.dashboard-nav{background:#07182bea;border-color:#2e7185;border-radius:18px;box-shadow:0 15px 45px #0007}
+.dashboard-nav .btn{border-radius:12px}
+.order,.sitecard{background:#0c1b2d;border-color:#2c5a70;border-radius:15px}
+footer{border-color:#24445c;color:#9ab7c9}
+#designMenu .card{min-height:180px;position:relative;overflow:hidden}
+#designMenu .sample{height:105px;border-radius:13px;background:linear-gradient(120deg,#0d3248,#18c6d0 48%,#6c7cff);box-shadow:inset 0 0 28px #fff2,0 10px 28px #0005}
+#designMenu .card:nth-child(2) .sample{background:linear-gradient(120deg,#102d42,#197a9b,#64d5d2)}
+#designMenu .card:nth-child(3) .sample{background:linear-gradient(120deg,#182044,#5366c9,#d2a7ff)}
+#designMenu .card:nth-child(4) .sample{background:linear-gradient(120deg,#182c36,#17a68c,#d7c76b)}
+#designMenu .card:nth-child(5) .sample{background:linear-gradient(120deg,#10283e,#327eb5,#8be8ff)}
+#designMenu .card:nth-child(6) .sample{background:radial-gradient(circle at 50% 40%,#b8ffff,#16b7d5 24%,#172d75 65%,#091326)}
+#designMenu .card:nth-child(7) .sample{background:radial-gradient(circle at 65% 35%,#ffb5f7,#8b5cf6 22%,#14265a 70%)}
+#designMenu .card:nth-child(8) .sample{background:linear-gradient(135deg,#c7f8ff,#6699d9 35%,#283d77 72%,#11152f)}
+#designMenu .card:nth-child(9) .sample{background:linear-gradient(110deg,#11152e,#e64bff 45%,#00e5ff)}
+#designMenu .card:nth-child(10) .sample{background:radial-gradient(ellipse at 50% 50%,#8df8ff 0 5%,#2469a4 12%,#13183d 45%,#070c1b 75%)}
+#importantNotice .card{border-left:3px solid #28d5e5}
+@media(max-width:700px){
+ .hero{min-height:unset;padding:48px 8px}
+ .hero .wrap{padding:30px 17px;border-radius:23px}
+ h1{letter-spacing:-1px}
+ section{padding:48px 0}
+ .card{padding:19px;border-radius:18px}
+ .home-plan{padding:13px 10px}
+ .moon{right:-35px;top:140px;opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){.space-scene:before,.space-scene:after,.moon,.moon:after{animation:none!important}}
+
 </style></head><body>
 <div class="space-scene" aria-hidden="true"><div class="moon"></div></div>
 <header><div><div class="logo">M.V. SMART HUB</div><div style="font-size:11px;color:#c4b8d4;margin-top:3px">Web Created by Ram Meet</div></div><nav class="hidden"><a href="#home" data-i="home">હોમ</a><a href="#plans" data-i="plans">પ્લાન</a><a href="#order" data-i="order">ઓર્ડર</a><a href="#status" data-i="status">સ્ટેટસ</a><a href="#builder" data-i="builder">AI Builder</a><a href="#owner" data-i="owner">Owner</a><select id="lang" aria-label="Language" style="background:#241833;color:white;border:1px solid #67448a;border-radius:8px;padding:6px"><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option><option value="en">English</option></select></nav></header>
