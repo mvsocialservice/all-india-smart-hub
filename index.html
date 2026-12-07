@@ -446,6 +446,7 @@ async function loginOwner(){
  const b=$("ownerLoginBtn"),email=$("ownerLoginEmail").value.trim(),password=$("ownerLoginPassword").value;
  if(!email||!password)return msg("adminMsg","Owner Email અને Password બંને લખો.","error");
  b.disabled=true;
+ msg("adminMsg","Login તપાસી રહ્યા છીએ...");
  try{
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error)throw error;
@@ -454,11 +455,12 @@ async function loginOwner(){
   msg("adminMsg","Owner Login સફળ. Admin Dashboard ખુલ્યું છે.","success");
   showPage("owner");
  }catch(e){
-  await sb.auth.signOut();
+  const errorText=e?.message||"Login નિષ્ફળ. Email અથવા Password તપાસો.";
+  try{await sb.auth.signOut()}catch(_){}
   adminSession=null;
   $("adminPanel").classList.add("hidden");
   $("adminLogin").classList.remove("hidden");
-  msg("adminMsg",e.message||"Login નિષ્ફળ. Email અથવા Password તપાસો.","error");
+  msg("adminMsg",errorText,"error");
  }finally{b.disabled=false}
 }
 async function restoreOwnerSession(){
