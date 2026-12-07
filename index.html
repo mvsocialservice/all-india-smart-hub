@@ -486,11 +486,12 @@ function showOwnerLiveGuide(){if(!ownerSiteHtml)return msg("ownerBuildMsg","рккр
 async function authorizeOwnerSession(session){
  if(!session?.access_token)throw Error("Owner session missing.");
  adminSession=session;
- $("ownerLiveOffMenu")?.classList.remove("hidden");
+ $("ownerLiveOffMenu")?.classList.remove("hidden");$("ownerWebsitesShortcut")?.classList.remove("hidden");
  await api({action:"admin_list_orders"},session.access_token);
  $("adminLogin").classList.add("hidden");
  $("adminPanel").classList.remove("hidden");
  await loadAdmin();
+ await loadOwnerWebsites();
 }
 async function loginOwner(){
  const b=$("ownerLoginBtn"),email=$("ownerLoginEmail").value.trim(),password=$("ownerLoginPassword").value;
