@@ -549,7 +549,9 @@ async function adminLogout(){
  $("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");$("ownerWebsitesShortcut")?.classList.add("hidden");
  $("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");
  $("ownerLoginPassword").value="";
- showPage("home");
+ history.replaceState(null,"",location.pathname+location.search+OWNER_PRIVATE_ROUTE);
+ showPage("owner");
+ msg("adminMsg","તમે Logout થઈ ગયા છો. ફરી પ્રવેશવા Owner Login કરો.");
 }
 async function loadAdmin(){
  try{
