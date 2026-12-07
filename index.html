@@ -552,3 +552,68 @@ button:not(:disabled):active::after,.btn:not(:disabled):active::after,.result-ac
 .result-action strong{font-size:1.16rem}.result-action-icon{font-size:2.2rem}
 @media(max-width:520px){.preview{height:68vh;min-height:470px}.result-action{min-height:136px}}
 </style>
+
+<style id="mv-energy-touch-v2">
+/* Distinct electric-energy burst on every customer button tap */
+button:not(:disabled),a.btn,.result-action{
+  --energy-x:50%;--energy-y:50%;
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.mv-energy-hit{
+  animation:mvEnergyPress .62s cubic-bezier(.18,.8,.25,1)!important;
+  outline:1px solid #a9fbff!important;
+  box-shadow:0 0 0 3px #38e8ff66,0 0 22px #27dfffdd,0 0 52px #8b5cffbb,inset 0 0 24px #ffffff44!important;
+}
+.mv-energy-hit::before{
+  content:"";position:absolute;z-index:3;pointer-events:none;
+  left:var(--energy-x);top:var(--energy-y);width:18px;height:18px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(.1);
+  background:conic-gradient(from 0deg,transparent,#b9ffff,#37dfff,transparent,#c5a2ff,transparent);
+  box-shadow:0 0 12px #4cecff,0 0 28px #8b5cff;
+  animation:mvEnergyCore .62s ease-out forwards;
+}
+.mv-energy-hit::after{
+  content:"";position:absolute;z-index:2;pointer-events:none;
+  left:var(--energy-x);top:var(--energy-y);width:20px;height:20px;
+  border:2px solid #a9fbff;border-radius:50%;
+  transform:translate(-50%,-50%) scale(.1);opacity:0;
+  box-shadow:0 0 14px #39eaff,inset 0 0 12px #9c7bff;
+  animation:mvEnergyWave .62s cubic-bezier(.1,.7,.2,1) forwards;
+}
+@keyframes mvEnergyPress{
+  0%{transform:scale(1)}
+  18%{transform:scale(.94) rotate(-.5deg);filter:brightness(1.6) saturate(1.5)}
+  55%{transform:scale(1.025);filter:brightness(1.28)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+@keyframes mvEnergyCore{
+  0%{opacity:.95;transform:translate(-50%,-50%) scale(.1) rotate(0)}
+  65%{opacity:.75;transform:translate(-50%,-50%) scale(5) rotate(190deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(7) rotate(260deg)}
+}
+@keyframes mvEnergyWave{
+  0%{opacity:.95;transform:translate(-50%,-50%) scale(.1);border-width:3px}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(17);border-width:1px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mv-energy-hit,.mv-energy-hit::before,.mv-energy-hit::after{animation:none!important}
+}
+</style>
+<script id="mv-energy-touch-handler">
+(()=>{
+ if(window.__mvEnergyTouchV2)return;
+ window.__mvEnergyTouchV2=true;
+ document.addEventListener("pointerdown",event=>{
+  const target=event.target.closest("button:not(:disabled),a.btn,.result-action");
+  if(!target)return;
+  const rect=target.getBoundingClientRect();
+  target.style.setProperty("--energy-x",Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100))+"%");
+  target.style.setProperty("--energy-y",Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100))+"%");
+  target.classList.remove("mv-energy-hit");
+  void target.offsetWidth;
+  target.classList.add("mv-energy-hit");
+  clearTimeout(target.__mvEnergyTimer);
+  target.__mvEnergyTimer=setTimeout(()=>target.classList.remove("mv-energy-hit"),700);
+ },{passive:true});
+})();
+</script>
