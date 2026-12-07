@@ -540,7 +540,7 @@ if (liveSiteSlug) {
     });
 } else {
   setLanguage("en");
-  document.querySelectorAll("main>section").forEach(section => section.classList.toggle("wizard-hidden", !HOME_SECTIONS.includes(section.id) && section.id!=="owner"));
+  document.querySelectorAll("main>section").forEach(section => section.classList.toggle("wizard-hidden", !HOME_SECTIONS.includes(section.id)));
   $("demo").classList.add("wizard-hidden");
   $("dashboardNav").classList.add("wizard-hidden");
   restoreOwnerSession();
