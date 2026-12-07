@@ -325,8 +325,8 @@ window.googleTranslateElementInit=function(){
  setTimeout(()=>setLanguage(currentLanguage),700);
 };
 $("lang").onchange=e=>setLanguage(e.target.value);function $(id){return document.getElementById(id)}function msg(id,s,kind=""){const e=$(id);e.textContent=s;e.className="status "+kind}
-const HOME_SECTIONS=["home","plans","designMenu","importantNotice","dashboardPreview"],DASHBOARD_SECTIONS=["importantNotice","dashboardPreview","order","status","builder","owner"];
-function showPage(id){const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=home?HOME_SECTIONS:DASHBOARD_SECTIONS;document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home);const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
+const HOME_SECTIONS=["home","plans","designMenu","importantNotice","dashboardPreview"],DASHBOARD_SECTIONS=["importantNotice","dashboardPreview","order","status","builder"];
+function showPage(id){const isOwner=id==="owner";const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=isOwner?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||isOwner);if(!isOwner&&!adminSession)$("ownerOrdersShortcut").classList.add("hidden");const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
 function choosePlan(p){$("plan").value=p;updateOrderSummary();msg("homePlanMsg","પસંદ કરેલો પ્લાન: "+p+" • હવે નીચે Design પસંદ કરો.","success")}
 function renderHomeDesignPreviews(){
  const art={
@@ -540,7 +540,7 @@ if (liveSiteSlug) {
     });
 } else {
   setLanguage("en");
-  document.querySelectorAll("main>section").forEach(section => section.classList.toggle("wizard-hidden", !HOME_SECTIONS.includes(section.id)));
+  document.querySelectorAll("main>section").forEach(section => section.classList.toggle("wizard-hidden", !HOME_SECTIONS.includes(section.id) && section.id!=="owner"));
   $("demo").classList.add("wizard-hidden");
   $("dashboardNav").classList.add("wizard-hidden");
   restoreOwnerSession();
