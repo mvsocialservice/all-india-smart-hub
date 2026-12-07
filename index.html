@@ -342,7 +342,7 @@ const $=id=>document.getElementById(id);
 function msg(id,text,type=""){const el=$(id);if(!el)return;el.textContent=String(text??"");el.className="status"+(type?" "+type:"");}
 const HOME_SECTIONS=["businessOnlyNotice","home","plans","designMenu","importantNotice"];
 const DASHBOARD_SECTIONS=["order","status","builder","dashboardPreview"];
-const OWNER_PRIVATE_ROUTE="#owner";
+const OWNER_PRIVATE_ROUTE="#mvsh-owner-access";
 let orderToken="",activeOrder=0,selectedTemplate="",siteHtml="",siteSlug="",adminSession=null,premiumApproved=false;
 const words={
 gu:{home:"હોમ",plans:"પ્લાન",order:"ઓર્ડર",status:"સ્ટેટસ",builder:"AI Builder",owner:"Owner",hero:"તમારી કલ્પનાનું Website AI થી બનાવો",intro:"⚠️ અહીં ફક્ત સાચા અને કાયદેસર Business માટેની Website જ બનશે. ખોટી, નકલી, છેતરપિંડીવાળી કે ગેરકાયદેસર Website બનાવવામાં આવશે નહીં.",explore:"પ્લાન જુઓ",check:"ઓર્ડર ચેક કરો",plansTitle:"સરળ અને સ્પષ્ટ પ્લાન",plansSub:"Payment પછી Owner મંજૂરી આપે ત્યારે જ AI Builder ખુલશે.",twoDays:"2 દિવસ • AI Website Builder",fiveDays:"5 દિવસ • AI Website Builder",choose:"પસંદ કરો",orderTitle:"નવો ઓર્ડર",orderSub:"લોગિન કરવાની જરૂર નથી.",plan:"પ્લાન",name:"નામ",mobile:"મોબાઇલ નંબર",business:"Website / Business નામ",category:"Category",language:"Website ભાષા",payNote:"પ્લાન અને પસંદ કરેલી Design ની કુલ રકમનું એક જ Payment કરો. એક જ UTR અને Screenshot Owner ચકાસશે.",screenshot:"Payment Screenshot (max 5 MB)",submit:"ઓર્ડર મોકલો",statusTitle:"ઓર્ડર સ્ટેટસ",statusSub:"Order ID અને મોબાઇલ નંબર નાખો.",openBuilder:"AI Builder ખોલો",builderTitle:"તમારું AI Website Builder",builderSub:"Payment મંજૂર થયા પછી જ Templates અને AI prompt ઉપલબ્ધ થાય છે.",chooseTemplate:"10 Designમાંથી પસંદ કરો",basic:"5 Basic Design — મફત",premium:"5 Premium 3D Design — ₹20 કુલ",premiumFee:"Premium design માટે ₹20 કુલ ચુકવો.",submitApproval:"ચકાસણી માટે મોકલો",websiteIdea:"તમારી Website કેવી હોવી જોઈએ?",create:"Create a Web",preview:"Preview",livePreview:"લાઇવ પ્રિવ્યૂ",download:"Download HTML",publish:"Website Live Publish",publishSub:"Live Website મફતમાં Publish થશે.",publishRequest:"Free Live Website",adminOnly:"માત્ર અધિકૃત Owner અહીં પ્રવેશી શકે છે."},
@@ -360,7 +360,7 @@ function setLanguage(l){
  try{localStorage.setItem("mv-smart-hub-language",l)}catch(e){}
 }
 
-function showPage(id){const isOwner=id==="owner";if(isOwner&&!adminSession&&location.hash!==OWNER_PRIVATE_ROUTE){location.hash="";return;}const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=isOwner?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||isOwner);if(!isOwner&&!adminSession)$("ownerOrdersShortcut").classList.add("hidden");const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
+function showPage(id){const isOwner=id==="owner";if(isOwner&&!adminSession&&location.hash!==OWNER_PRIVATE_ROUTE){alert("આ બટન તમારા માટે ઉપલબ્ધ નથી.");history.replaceState(null,"",location.pathname+location.search+"#home");id="home";}const ownerView=id==="owner";const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=ownerView?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||ownerView);if(!ownerView&&!adminSession){$("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");$("ownerWebsitesShortcut")?.classList.add("hidden");}const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}history.replaceState(null,"",location.pathname+location.search+(ownerView?OWNER_PRIVATE_ROUTE:"#"+id));}
 function openLiveOff(){showPage("status");setTimeout(()=>document.getElementById("customerLiveOffBtn")?.scrollIntoView({behavior:"smooth",block:"center"}),180)}
 async function customerStopLiveFromOrder(){
  const orderId=String($("orderId").value||"").trim(),mobile=String($("statusMobile").value||"").trim(),button=$("customerLiveOffBtn");
@@ -542,7 +542,7 @@ async function restoreOwnerSession(){
   try{await authorizeOwnerSession(data.session)}
   catch(e){await sb.auth.signOut();adminSession=null}
  }
- if(location.hash===OWNER_PRIVATE_ROUTE)showPage("owner");
+ if(location.hash===OWNER_PRIVATE_ROUTE)showPage("owner");else if(location.hash==="#owner"){history.replaceState(null,"",location.pathname+location.search+"#home");showPage("home");}
 }
 async function adminLogout(){
  await sb.auth.signOut();adminSession=null;
