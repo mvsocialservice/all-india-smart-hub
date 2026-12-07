@@ -419,6 +419,10 @@ async function loadAdmin(){
     const approve=document.createElement("button");approve.className="btn";approve.textContent="Approve";approve.onclick=()=>decide(o.id,"approve");
     const reject=document.createElement("button");reject.className="btn secondary";reject.textContent="Reject";reject.onclick=()=>decide(o.id,"reject");
     actions.append(approve,reject);d.append(actions);
+   }else{
+    const actions=document.createElement("div");actions.className="actions";
+    const remove=document.createElement("button");remove.className="btn secondary";remove.textContent="×";remove.title="Remove completed order from dashboard";remove.setAttribute("aria-label","Remove order from dashboard");remove.style.minWidth="42px";remove.style.fontSize="22px";remove.onclick=()=>hideOrderFromDashboard(o.id);
+    actions.append(remove);d.append(actions);
    }
    $("adminOrders").append(d);
   }
@@ -440,6 +444,7 @@ async function toggleCustomerSite(slug,published){
  }catch(e){msg("adminMsg",e.message,"error")}
 }
 async function decide(id,decision){try{await api({action:"admin_decision",order_id:id,decision},adminSession.access_token);await loadAdmin()}catch(e){msg("adminMsg",e.message,"error")}}
+async function hideOrderFromDashboard(id){if(!confirm("આ પૂર્ણ થયેલો Order ફક્ત Owner Dashboardમાંથી દૂર કરવો છે?"))return;try{await api({action:"admin_hide_order",order_id:id},adminSession.access_token);msg("adminMsg","Order Dashboardમાંથી દૂર થયો. Customer record સુરક્ષિત છે.","success");await loadAdmin()}catch(e){msg("adminMsg",e.message,"error")}}
 async function decideService(id,decision){try{await api({action:"admin_service_decision",request_id:id,decision},adminSession.access_token);await loadAdmin()}catch(e){msg("adminMsg",e.message,"error")}}
 const liveSiteSlug = new URLSearchParams(window.location.search).get("site");
 if (liveSiteSlug) {
