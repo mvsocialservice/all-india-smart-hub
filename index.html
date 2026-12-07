@@ -523,7 +523,7 @@ async function restoreOwnerSession(){
 }
 async function adminLogout(){
  await sb.auth.signOut();adminSession=null;
- $("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");
+ $("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");$("ownerWebsitesShortcut")?.classList.add("hidden");
  $("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");
  $("ownerLoginPassword").value="";
  showPage("home");
@@ -604,6 +604,7 @@ async function toggleCustomerSite(slug,published){
   await api({action:"admin_set_site_live",site_slug:slug,published},adminSession.access_token);
   msg("adminMsg",published?"Website ફરી Live થઈ ગઈ.":"Website Live પરથી બંધ કરી છે.","success");
   await loadAdmin();
+  await loadOwnerWebsites();
  }catch(e){msg("adminMsg",e.message,"error")}
 }
 async function decide(id,decision){try{await api({action:"admin_decision",order_id:id,decision},adminSession.access_token);await loadAdmin()}catch(e){msg("adminMsg",e.message,"error")}}
