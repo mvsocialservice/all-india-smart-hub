@@ -353,7 +353,8 @@ function setLanguage(l){
  });
  try{localStorage.setItem("mv-smart-hub-language",l)}catch(e){}
 }
-\nfunction showPage(id){const isOwner=id==="owner";if(isOwner&&!adminSession&&location.hash!==OWNER_PRIVATE_ROUTE){location.hash="";return;}const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=isOwner?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||isOwner);if(!isOwner&&!adminSession)$("ownerOrdersShortcut").classList.add("hidden");const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
+
+function showPage(id){const isOwner=id==="owner";if(isOwner&&!adminSession&&location.hash!==OWNER_PRIVATE_ROUTE){location.hash="";return;}const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=isOwner?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||isOwner);if(!isOwner&&!adminSession)$("ownerOrdersShortcut").classList.add("hidden");const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
 function choosePlan(p){$("plan").value="Premium";selectedTemplate="premium-1";$("selectedTotal").textContent="કુલ પેમેન્ટ ₹299 • Prime & Unique 3D Design";$("selectedTotalPanel").classList.remove("hidden");updateOrderSummary();msg("homePlanMsg","Prime & Unique 3D Design આપમેળે પસંદ થઈ ગઈ છે.","success");$("selectedTotalPanel").scrollIntoView({behavior:"smooth",block:"center"})}
 function renderHomeDesignPreviews(){
  const art={
