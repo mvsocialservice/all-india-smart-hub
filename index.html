@@ -393,7 +393,7 @@ function selectHomeDesign(id,el){selectedTemplate=id;document.querySelectorAll("
 async function openDemo(){
  showPage("demo");
  if(demoLoading)return;
- const ownerMode=false; // Use the supported public demo endpoint for every visitor.
+ const ownerMode=Boolean(adminSession&&adminSession.access_token);
  if(!ownerMode&&localStorage.getItem(DEMO_USED_KEY)==="1"){
   msg("demoMsg","You have already used your free demo. Please continue with a plan to unlock the AI Website Builder.","error");
   return;
@@ -403,7 +403,7 @@ async function openDemo(){
  let demoId=localStorage.getItem(DEMO_ID_KEY);
  if(!demoId&&!ownerMode){demoId=crypto.randomUUID();localStorage.setItem(DEMO_ID_KEY,demoId)}
  try{
-  const payload={action:ownerMode?"owner_demo_generate":"demo_generate",business_name:"M.V. SMART WORK Demo",category:"Website Builder",website_idea:"Create a beautiful modern business website preview that demonstrates a homepage, services, about section and contact section. Use Gujarati language and a premium professional design.",language:"Gujarati"};
+  const payload={action:"demo_generate",demo_id:demoId,business_name:"M.V. SMART HUB Demo",category:"Website Builder",website_idea:"Create a beautiful modern business website preview that demonstrates a homepage, services, about section and contact section. Use Gujarati language and a premium professional design.",language:"Gujarati"};
   if(!ownerMode)payload.demo_id=demoId;
   const out=await api(payload,ownerMode?adminSession.access_token:"");
   $("demoPreview").srcdoc=out.html;
