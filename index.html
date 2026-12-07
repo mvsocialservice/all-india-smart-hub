@@ -399,6 +399,24 @@ async function loadAdmin(){
    const details=document.createElement("p");
    details.textContent=String(o.customer_name||"")+" • Email: "+String(o.customer_email||"—")+" • Mobile: "+String(o.mobile||"—")+" • "+String(o.status||"");
    d.append(title,details);
+   const websiteDetails = document.createElement("p");
+   websiteDetails.textContent = "Website: " + String(o.business_name||"હજુ દાખલ નથી") + " • Category: " + String(o.category||"—") + " • Language: " + String(o.language||"—");
+   d.append(websiteDetails);
+   if(o.website_idea){
+    const idea = document.createElement("p");
+    idea.textContent = "Website Details: " + String(o.website_idea);
+    d.append(idea);
+   }
+   const contact = o.contact_details || {};
+   const contactParts = [
+    ["Website Mobile",contact.mobile],["Email",contact.email],["WhatsApp",contact.whatsapp],
+    ["Address",contact.address],["Instagram",contact.instagram],["Other",contact.other]
+   ].filter(([label,value])=>String(value||"").trim());
+   if(contactParts.length){
+    const contactInfo = document.createElement("p");
+    contactInfo.textContent = contactParts.map(([label,value])=>label+": "+value).join(" • ");
+    d.append(contactInfo);
+   }
    if(o.screenshot_url){
     const proof=document.createElement("a");proof.href=o.screenshot_url;proof.target="_blank";proof.rel="noopener";proof.textContent="View payment proof";d.append(proof);
    }
