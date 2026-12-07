@@ -477,9 +477,9 @@ async function loadOwnerWebsites(){
  const box=$("ownerWebsitesList");if(box)box.textContent="તમારી Websites લાવી રહ્યા છીએ...";
  try{
   const out=await api({action:"owner_list_sites"},adminSession.access_token);
-  const sites=Array.isArray(out.sites)?out.sites:[];
+  const sites=(Array.isArray(out.sites)?out.sites:[]).filter(site=>site.published===true);
   if(!box)return;
-  if(!sites.length){box.textContent="હજુ કોઈ Owner Website બનાવેલી નથી.";return}
+  if(!sites.length){box.textContent="હાલમાં કોઈ Live Owner Website નથી.";return}
   box.innerHTML=sites.map((site,i)=>{const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const date=site.created_at?new Date(site.created_at).toLocaleString():"";return '<article class="sitecard" style="margin:12px 0"><h4>'+esc(site.business_name||"Website "+(i+1))+'</h4><p>'+esc(site.category||"")+' • '+esc(date)+'</p><p><b>'+(site.published?"🟢 Live":"⚪ બંધ")+'</b></p>'+(site.published?'<p><a href="'+esc(site.public_url)+'" target="_blank" rel="noopener">Website ખોલો</a></p><button class="btn secondary" onclick="ownerStopListedSite(\''+esc(site.slug)+'\')">⏹ આ Website Live બંધ કરો</button>':'<p class="muted">આ Website હાલમાં Live નથી.</p>')+'</article>'}).join("");
  }catch(e){if(box)box.textContent=e.message||"યાદી લાવી શકાયી નથી."}
 }
