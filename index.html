@@ -325,8 +325,8 @@ window.googleTranslateElementInit=function(){
  setTimeout(()=>setLanguage(currentLanguage),700);
 };
 $("lang").onchange=e=>setLanguage(e.target.value);function $(id){return document.getElementById(id)}function msg(id,s,kind=""){const e=$(id);e.textContent=s;e.className="status "+kind}
-const HOME_SECTIONS=["home","plans","designMenu","importantNotice","dashboardPreview"],DASHBOARD_SECTIONS=["importantNotice","dashboardPreview","order","status","builder"];
-function showPage(id){const isOwner=id==="owner";const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=isOwner?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||isOwner);if(!isOwner&&!adminSession)$("ownerOrdersShortcut").classList.add("hidden");const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
+const OWNER_PRIVATE_ROUTE="#mv-owner-portal-7f3c91a8d42e6b5f",HOME_SECTIONS=["home","plans","designMenu","importantNotice","dashboardPreview"],DASHBOARD_SECTIONS=["importantNotice","dashboardPreview","order","status","builder"];
+function showPage(id){const isOwner=id==="owner";if(isOwner&&!adminSession&&location.hash!==OWNER_PRIVATE_ROUTE){location.hash="";return;}const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=isOwner?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||isOwner);if(!isOwner&&!adminSession)$("ownerOrdersShortcut").classList.add("hidden");const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}location.hash="#"+id;}
 function choosePlan(p){$("plan").value=p;updateOrderSummary();msg("homePlanMsg","પસંદ કરેલો પ્લાન: "+p+" • હવે નીચે Design પસંદ કરો.","success")}
 function renderHomeDesignPreviews(){
  const art={
@@ -433,7 +433,7 @@ async function restoreOwnerSession(){
   try{await authorizeOwnerSession(data.session)}
   catch(e){await sb.auth.signOut();adminSession=null}
  }
- if(location.hash==="#owner")showPage("owner");
+ if(location.hash===OWNER_PRIVATE_ROUTE)showPage("owner");
 }
 async function adminLogout(){
  await sb.auth.signOut();adminSession=null;
