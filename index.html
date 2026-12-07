@@ -747,3 +747,31 @@ button:not(:disabled),a.btn,.result-action{
  },{passive:true});
 })();
 </script>
+
+<style id="mv-click-feedback-style">
+#mvClickFeedback{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);z-index:99999;max-width:min(92vw,460px);width:max-content;padding:13px 18px;border:1px solid #65eaff;border-radius:14px;background:linear-gradient(120deg,#082b43f5,#24134bf5);color:#f3fdff;font:700 14px/1.45 system-ui,Arial;box-shadow:0 0 18px #19dfff88,0 12px 36px #0009;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;text-align:center}
+#mvClickFeedback.mv-show{opacity:1;transform:translate(-50%,0)}
+#mvClickFeedback .mv-feedback-spinner{display:inline-block;width:13px;height:13px;margin-right:9px;vertical-align:-2px;border:2px solid #baf8ff;border-right-color:transparent;border-radius:50%;animation:mvFeedbackSpin .7s linear infinite}
+@keyframes mvFeedbackSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#mvClickFeedback .mv-feedback-spinner{animation:none}}
+</style>
+<div id="mvClickFeedback" role="status" aria-live="polite"><span class="mv-feedback-spinner" aria-hidden="true"></span><span id="mvClickFeedbackText">બટન દબાયું છે. કૃપા કરીને રાહ જુઓ...</span></div>
+<script id="mv-click-feedback-handler">
+(()=>{
+ if(window.__mvClickFeedbackReady)return;window.__mvClickFeedbackReady=true;
+ const box=document.getElementById("mvClickFeedback"),label=document.getElementById("mvClickFeedbackText");
+ let hideTimer;
+ const slowActions=/submitOrder|checkOrder|unlockBuilder|sendServicePayment|createWebsite|reviseWebsite|loginOwner|loadAdmin|ownerBuild|toggleCustomerSite|decideService|decide\(|hideOrderFromDashboard|unpublishCustomerSite|publishCustomerSite|openPublishPanel/;
+ document.addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button||button.disabled)return;
+  const action=button.getAttribute("onclick")||"";
+  const isAsync=slowActions.test(action)||button.hasAttribute("data-a");
+  if(!isAsync)return;
+  label.textContent="બટન દબાયું છે — પ્રક્રિયા શરૂ થઈ રહી છે. કૃપા કરીને રાહ જુઓ...";
+  box.classList.add("mv-show");
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>box.classList.remove("mv-show"),5200);
+ },false);
+})();
+</script>
