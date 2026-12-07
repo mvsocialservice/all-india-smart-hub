@@ -15,9 +15,9 @@ const cors = {
 };
 
 const plans: Record<string, { amount: number; days: number }> = {
-  Premium: { amount: 399, days: 2 },
-  Ultimate: { amount: 499, days: 5 },
-  "Ad-Free": { amount: 600, days: 5 }
+  Premium: { amount: 199, days: 2 },
+  Ultimate: { amount: 299, days: 5 },
+  "Ad-Free": { amount: 500, days: 5 }
 };
 
 function reply(data: unknown, status = 200) {
