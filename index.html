@@ -435,7 +435,7 @@ async function authorizeOwnerSession(session){
  $("adminPanel").classList.remove("hidden");
  await loadAdmin();
 }
-async function loginOwner(){
+async async function loginOwner(){
  const b=$("ownerLoginBtn"),email=$("ownerLoginEmail").value.trim(),password=$("ownerLoginPassword").value;
  if(!email||!password)return msg("adminMsg","Owner Email અને Password બંને લખો.","error");
  b.disabled=true;
