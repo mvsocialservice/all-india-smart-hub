@@ -264,7 +264,39 @@ footer{background:#050d1b;color:#9ebbd0!important;border-color:#245a78!important
 .mv-language-switch select:focus{border-color:#4eeaff;box-shadow:0 0 0 2px #4eeaff33}
 @media(max-width:560px){.mv-language-switch{margin:3px auto}.mv-language-switch select{max-width:105px}}
 </style>
-</head><body>
+<style id="mv-hero-button-hologram">
+.hub-demo-button,.hub-quick-actions button{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ border:1px solid #52f3ff!important;
+ background:linear-gradient(115deg,#071a36 0%,#173f83 28%,#6b35bd 52%,#087caa 76%,#071a36 100%)!important;
+ background-size:240% 100%!important;
+ color:#f5fcff!important;
+ box-shadow:0 0 0 1px #8deeff33,0 0 18px #00d9ff66,0 10px 28px #0008,inset 0 1px #ffffff55!important;
+ animation:mvHeroPrism 5s ease-in-out infinite, mvHeroGlow 2.4s ease-in-out infinite alternate!important;
+ transition:transform .22s ease,filter .22s ease,box-shadow .22s ease!important;
+}
+.hub-demo-button:before,.hub-quick-actions button:before{
+ content:"";position:absolute;inset:-40% auto -40% -65%;width:42%;
+ transform:skewX(-22deg);pointer-events:none;z-index:-1;
+ background:linear-gradient(90deg,transparent,#c9ffffaa 48%,transparent);
+ animation:mvHeroSweep 3.2s ease-in-out infinite;
+}
+.hub-demo-button:after,.hub-quick-actions button:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:repeating-linear-gradient(0deg,transparent 0 5px,#ffffff0b 6px 7px);
+ opacity:.6;
+}
+.hub-demo-button:hover,.hub-quick-actions button:hover{
+ transform:translateY(-4px) scale(1.025)!important;
+ filter:brightness(1.2)!important;
+ box-shadow:0 0 10px #8cfaff99,0 0 32px #00cfffaa,0 14px 34px #0009!important;
+}
+.hub-demo-button:active,.hub-quick-actions button:active{transform:scale(.96)!important;filter:brightness(1.35)!important}
+@keyframes mvHeroPrism{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes mvHeroGlow{from{filter:drop-shadow(0 0 2px #00dfff55)}to{filter:drop-shadow(0 0 10px #a855f788)}}
+@keyframes mvHeroSweep{0%{left:-65%}65%,100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.hub-demo-button,.hub-quick-actions button,.hub-demo-button:before,.hub-quick-actions button:before{animation:none!important}}
+</style></head><body>
 <div class="space-scene" aria-hidden="true"><div class="moon"></div></div>
 <header class="hub-header"><div class="brand-lockup"><div class="crown-mark">♛</div><div><div class="logo">M.V. <span>SMART HUB</span></div><div class="brand-tag">Create • Grow • Earn</div></div></div><nav class="top-nav"><a href="#home" onclick="showPage('home')">⌂ Home</a><a href="#demo" onclick="showPage('demo')">▶ Live Demo</a><a href="#designMenu" onclick="showPage('designMenu')">✿ Design Menu</a><a href="#importantNotice" onclick="showPage('importantNotice')">♟ Important Notices</a><button id="ownerOrdersShortcut" class="owner-orders-shortcut hidden" onclick="showPage('owner');setTimeout(()=>document.getElementById('adminOrders')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">♛ Owner Orders <b id="ownerPendingCount">0</b></button><a class="whatsapp-help" href="https://wa.me/919924633526?text=Namaste%2C%20M.V.%20Smart%20Work%20website%20ma%20mane%20madad%20joie%20chhe." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support">☏ WhatsApp Help</a><label class="mv-language-switch" for="mvLanguageSelect">🌐 <span>Language</span><select id="mvLanguageSelect" aria-label="Select language" onchange="setLanguage(this.value)"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></label></nav></header>
 <div id="dashboardNav" class="dashboard-nav wizard-hidden" aria-label="Dashboard navigation">
