@@ -143,7 +143,7 @@ main{max-width:900px;padding:8px 10px 30px}
 <script>
 const $=id=>document.getElementById(id);let media=[],clips=[],active=0,video=null,urls=[],filter='none',fxIntensity=70,fxCategory='all',fxEntries=[],undoStack=[],redoStack=[];
 let previewMedia=null,previewLens=null,previewMosaicCanvas=null,magnifierRaf=0,mosaicRaf=0,applyingKeyframe=false,visual={scale:100,rotate:0,x:0,y:0,opacity:100,blur:0,fit:'contain',border:0,mirror:false,flip:false,bg:'#000000',mask:'none',mosaic:0,magnifier:false};
-let projects=[];
+let projects=[],projectAspect='16:9';
 function showPage(page){$('projectsPage').style.display=page==='projects'?'block':'none';$('createPage').style.display=page==='create'?'block':'none';$('editorPage').style.display=page==='editor'?'block':'none';$('export').style.display=page==='editor'?'':'none';$('newProjectBtn').style.display=page==='projects'?'':'none';$('backHome').style.display=page==='editor'?'':'none';window.scrollTo(0,0)}
 function openCreate(){showPage('create')}
 function addProjectEntry(name){projects.unshift({name,date:new Date().toLocaleDateString()});renderProjects()}
@@ -239,7 +239,7 @@ async function renderExport(){
  if(!window.MediaRecorder){say('Video export is not supported by this browser. Try a recent Chrome browser.');return}
  const start=Math.max(0,Number($('trimStart').value)||0),end=Math.min(video.duration,Number($('trimEnd').value)||video.duration);
  if(!(end>start)){say('Please set a valid trim range.');return}
- const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+ const canvas=document.createElement('canvas');canvas.width=projectAspect==='9:16'?720:1280;canvas.height=projectAspect==='9:16'?1280:720;
  const ctx=canvas.getContext('2d');const stream=canvas.captureStream(30);
  let sourceStream=null;
  try{sourceStream=video.captureStream?video.captureStream():null}catch(e){}
@@ -351,6 +351,22 @@ async function renderFullTimelineExport(){
  }catch(e){if(recorder&&recorder.state!=='inactive'){try{recorder.stop()}catch(_){}}renderers.forEach(r=>{if(r.isVideo)r.el.pause()});if(music)music.pause();say('Export could not start: '+(e&&e.message?e.message:'unsupported media file'));}
 }
 $('export').onclick=renderFullTimelineExport;
+
+
+/* Extra practical tools and format presets */
+document.querySelectorAll('[data-create-tool]').forEach(b=>b.onclick=()=>{
+ const t=b.dataset.createTool;
+ if(t==='Story'){projectAspect='9:16';say('Story format selected: vertical 9:16. Choose New Video to start.');$('media').accept='video/*,image/*';$('media').click();return;}
+ if(t==='Kits'){if(clips.length){openFx();say('Choose a preset from the Effects library.');}else say('Open a project first, then choose Kits to browse effect presets.');return;}
+ if(t==='AI Edit'){if(clips.length){openFx();say('AI Edit helper: choose a visual preset, preview it, then apply.');}else say('Import media first to use the edit assistant.');return;}
+ if(t==='Create Template'){const name=prompt('Name this editing template');if(name){try{localStorage.setItem('premium-edits-template-'+name,JSON.stringify({aspect:projectAspect,filter,fxIntensity,visual}));say('Template "'+name+'" saved on this device.');}catch(e){say('Could not save template in this browser.');}}return;}
+ if(t==='Frame Capture'){const picker=document.createElement('input');picker.type='file';picker.accept='video/*';picker.onchange=async()=>{const f=picker.files&&picker.files[0];if(!f)return;const u=URL.createObjectURL(f),v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;v.onloadedmetadata=()=>{const raw=prompt('Enter frame time in seconds (0 to '+v.duration.toFixed(1)+')','0');const time=Math.max(0,Math.min(v.duration,Number(raw)||0));v.currentTime=time;};v.onseeked=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(blob=>{if(blob){const x=URL.createObjectURL(blob),a=document.createElement('a');a.href=x;a.download='premium-edit-frame.png';a.click();setTimeout(()=>URL.revokeObjectURL(x),30000);say('Frame captured and saved as PNG.');}URL.revokeObjectURL(u);},'image/png');};};picker.click();return;}
+ if(t==='Upscale Image'||t==='Enhance Portrait'){const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.onchange=()=>{const f=picker.files&&picker.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas');const factor=t==='Upscale Image'?2:1;c.width=im.naturalWidth*factor;c.height=im.naturalHeight*factor;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';if(t==='Enhance Portrait')x.filter='contrast(1.12) saturate(1.12) brightness(1.03)';x.drawImage(im,0,0,c.width,c.height);c.toBlob(blob=>{if(blob){const q=URL.createObjectURL(blob),a=document.createElement('a');a.href=q;a.download=t==='Upscale Image'?'premium-edit-upscaled.png':'premium-edit-enhanced.png';a.click();setTimeout(()=>URL.revokeObjectURL(q),30000);say(t+' image saved.');}URL.revokeObjectURL(u);},'image/png');};im.src=u;};picker.click();return;}
+ if(t==='Collage'){const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.multiple=true;picker.onchange=async()=>{const files=[...(picker.files||[])].slice(0,9);if(files.length<2){say('Choose at least two photos for a collage.');return;}const imgs=await Promise.all(files.map(f=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=URL.createObjectURL(f);})));const good=imgs.filter(Boolean);if(good.length<2){say('Could not load enough photos.');return;}const n=Math.ceil(Math.sqrt(good.length)),c=document.createElement('canvas');c.width=1200;c.height=1200;const x=c.getContext('2d'),cell=1200/n;x.fillStyle='#111';x.fillRect(0,0,1200,1200);good.forEach((im,i)=>{const col=i%n,row=Math.floor(i/n),scale=Math.max(cell/im.width,cell/im.height),w=im.width*scale,h=im.height*scale;x.save();x.beginPath();x.rect(col*cell,row*cell,cell,cell);x.clip();x.drawImage(im,col*cell+(cell-w)/2,row*cell+(cell-h)/2,w,h);x.restore();});c.toBlob(blob=>{if(blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='premium-edits-collage.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);say('Collage created and saved.');}});};picker.click();return;}
+ if(t==='Teleprompter'){const textValue=prompt('Enter your teleprompter script');if(textValue){const win=window.open('','_blank','width=420,height=700');if(win){win.document.write('<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111;color:white;font:28px/1.6 sans-serif;padding:24px"><div id="s"></div><script>document.getElementById("s").textContent='+JSON.stringify(textValue)+';<\/script></body></html>');say('Teleprompter opened in a new window.');}else say('Allow pop-ups to open the teleprompter.');}return;}
+ say(t+' needs a dedicated AI/media service before it can be made functional. This button does not fake an edit.');
+});
+document.querySelectorAll('.create-tabs span').forEach((tab,i)=>tab.onclick=()=>{if(i===0){say('Create tools selected.');return;}if(i===1){say('Saved templates are stored on this device. Use Create Template to save one.');return;}say('Your projects appear in the Projects list.');});
 
 renderProjects();showPage('projects');
 </script></body></html>
