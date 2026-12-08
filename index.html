@@ -360,7 +360,7 @@ function setLanguage(l){
  try{localStorage.setItem("mv-smart-hub-language",l)}catch(e){}
 }
 
-function showPage(id){const isOwner=id==="owner";if(isOwner&&!adminSession&&location.hash!==OWNER_PRIVATE_ROUTE){alert("આ બટન તમારા માટે ઉપલબ્ધ નથી.");history.replaceState(null,"",location.pathname+location.search+"#home");id="home";}const ownerView=id==="owner";const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=ownerView?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||ownerView);if(!ownerView&&!adminSession){$("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");$("ownerWebsitesShortcut")?.classList.add("hidden");}const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}history.replaceState(null,"",location.pathname+location.search+(ownerView?OWNER_PRIVATE_ROUTE:"#"+id));}
+function showPage(id){const ownerView=id==="owner";if(ownerView&&!adminSession){$("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");$("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");$("ownerWebsitesShortcut")?.classList.add("hidden");}const home=HOME_SECTIONS.includes(id);const isDemo=id==="demo";const visible=ownerView?["owner"]:(home?HOME_SECTIONS:DASHBOARD_SECTIONS);document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("wizard-hidden",!visible.includes(s.id)));$("demo").classList.toggle("wizard-hidden",!isDemo);$("dashboardNav").classList.toggle("wizard-hidden",home||ownerView);if(!ownerView&&!adminSession){$("ownerOrdersShortcut").classList.add("hidden");$("ownerLiveOffMenu")?.classList.add("hidden");$("ownerWebsitesShortcut")?.classList.add("hidden");}const target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}history.replaceState(null,"",location.pathname+location.search+(ownerView?OWNER_PRIVATE_ROUTE:"#"+id));}
 function openLiveOff(){showPage("status");setTimeout(()=>document.getElementById("customerLiveOffBtn")?.scrollIntoView({behavior:"smooth",block:"center"}),180)}
 async function customerStopLiveFromOrder(){
  const orderId=String($("orderId").value||"").trim(),mobile=String($("statusMobile").value||"").trim(),button=$("customerLiveOffBtn");
@@ -538,11 +538,18 @@ async function loginOwner(){
 }
 async function restoreOwnerSession(){
  const {data,error}=await sb.auth.getSession();
+ let restored=false;
  if(!error&&data.session){
-  try{await authorizeOwnerSession(data.session)}
-  catch(e){await sb.auth.signOut();adminSession=null}
+  try{await authorizeOwnerSession(data.session);restored=true}
+  catch(e){await sb.auth.signOut();adminSession=null;$("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");}
  }
- if(location.hash===OWNER_PRIVATE_ROUTE)showPage("owner");else if(location.hash==="#owner"){history.replaceState(null,"",location.pathname+location.search+"#home");showPage("home");}
+ if(location.hash===OWNER_PRIVATE_ROUTE||location.hash==="#owner"){
+  showPage("owner");
+ }else if(restored){
+  showPage("home");
+ }else{
+  showPage("home");
+ }
 }
 async function adminLogout(){
  await sb.auth.signOut();adminSession=null;
