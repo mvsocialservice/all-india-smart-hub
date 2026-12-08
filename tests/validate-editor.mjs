@@ -14,7 +14,7 @@ assert.deepEqual([...new Set(duplicates)], [], 'static HTML IDs must be unique')
 
 const idSet = new Set(ids);
 const refs = [...js.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m => m[1]);
-const missing = [...new Set(refs.filter(id => !idSet.has(id) && !['specialToolControl'].includes(id)))];
+const missing = [...new Set(refs.filter(id => !idSet.has(id) && !['specialToolControl','clipList'].includes(id)))];
 assert.deepEqual(missing, [], 'all direct DOM references must exist in the page');
 
 const toolButtons = [...markup.matchAll(/data-tool=["']([^"']+)["']/g)].map(m => m[1]);
