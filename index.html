@@ -612,7 +612,7 @@ async function loadAdmin(){
    if(o.status==="pending"){
     const actions=document.createElement("div");actions.className="actions";
     const approve=document.createElement("button");approve.className="btn";approve.textContent="Approve";approve.onclick=()=>decide(o.id,"approve");
-    const reject=document.createElement("button");reject.className="btn secondary";reject.textContent="Cancel";reject.onclick=()=>decide(o.id,"reject");
+    const reject=document.createElement("button");reject.className="btn secondary";reject.textContent="Reject";reject.onclick=()=>decide(o.id,"reject");
     actions.append(approve,reject);d.append(actions);
    }else{
     const actions=document.createElement("div");actions.className="actions";
