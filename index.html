@@ -178,7 +178,7 @@ $('prevFrame').onclick=()=>{if(video){video.pause();video.currentTime=Math.max(0
 $('nextFrame').onclick=()=>{if(video){video.pause();video.currentTime=Math.min(video.duration,video.currentTime+1/30)}};
 $('undoTop').onclick=()=>$('undo').click();$('redoTop').onclick=()=>$('redo').click();
 function clock(){if(video){$('playTime').textContent=new Date(video.currentTime*1000).toISOString().slice(14,19)+' / '+new Date((video.duration||0)*1000).toISOString().slice(14,19);$('clock').textContent=new Date(video.currentTime*1000).toISOString().slice(14,19)+' / '+new Date((video.duration||0)*1000).toISOString().slice(14,19)}}
-$('media').onchange=()=>{const files=[...$('media').files];if(!files.length)return;media=files;urls.forEach(URL.revokeObjectURL);urls=media.map(f=>URL.createObjectURL(f));clips=media.map((file,i)=>({file,url:urls[i],start:0,end:file.type.startsWith('image/')?3:null,transition:null}));active=0;addProjectEntry(files[0].name);showPage('editor');loadActive()};
+$('media').onchange=()=>{const files=[...$('media').files];if(!files.length)return;media=files;/* Keep earlier object URLs alive so saved in-session projects can reopen. */urls=media.map(f=>URL.createObjectURL(f));clips=media.map((file,i)=>({file,url:urls[i],start:0,end:file.type.startsWith('image/')?3:null,transition:null}));active=0;addProjectEntry(files[0].name);showPage('editor');loadActive()};
 function drawClipList(){
  const host=$('videoTrack');host.innerHTML='<div class="clip-list" id="clipList"></div>';const list=$('clipList');
  clips.forEach((clip,i)=>{
