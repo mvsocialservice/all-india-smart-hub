@@ -317,28 +317,29 @@ async function createOrder(body: any) {
 }
 
 async function listOrders() {
-  const { data, error } = await db
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const pageSize = 500;
+  const data: any[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data: page, error } = await db
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw new Error("Could not load orders.");
+    data.push(...(page || []));
+    if (!page || page.length < pageSize) break;
+  }
 
-  if (error) throw new Error("Could not load orders.");
-
-  const orders = await Promise.all((data || []).map(async (order) => {
+  const orders = await Promise.all(data.map(async (order) => {
     let screenshot_url = null;
-
     if (order.screenshot_path) {
       const { data: signed } = await db.storage
         .from("payment-proofs")
         .createSignedUrl(order.screenshot_path, 300);
-
       screenshot_url = signed?.signedUrl || null;
     }
-
     return { ...order, screenshot_url };
   }));
-
   return { orders };
 }
 
@@ -449,10 +450,16 @@ async function createServicePayment(body: any) {
   return {success:true,request_id:request.id,status:"pending"};
 }
 async function listServicePayments(){
-  const {data,error}=await db.from("service_payments").select("*").order("created_at",{ascending:false}).limit(100);
-  if(error) throw new Error("Could not load service payments.");
-  const requests=await Promise.all((data||[]).map(async(r:any)=>{
-    const {data:signed}=await db.storage.from("payment-proofs").createSignedUrl(r.screenshot_path,300);
+  const pageSize=500;
+  const data:any[]=[];
+  for(let from=0;;from+=pageSize){
+    const {data:page,error}=await db.from("service_payments").select("*").order("created_at",{ascending:false}).range(from,from+pageSize-1);
+    if(error) throw new Error("Could not load service payments.");
+    data.push(...(page||[]));
+    if(!page||page.length<pageSize) break;
+  }
+  const requests=await Promise.all(data.map(async(r:any)=>{
+    const {data:signed}=r.screenshot_path?await db.storage.from("payment-proofs").createSignedUrl(r.screenshot_path,300):{data:null};
     return {...r,screenshot_url:signed?.signedUrl||null};
   }));
   return {requests};
