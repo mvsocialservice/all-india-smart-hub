@@ -291,7 +291,7 @@ async function renderFullTimelineExport(){
  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
  const ctx=canvas.getContext('2d',{alpha:false});const stream=canvas.captureStream(30);
  const renderers=[];let music=null;let stopped=false;let raf=0;let recorder=null;let oldPreviewTime=video?.currentTime||0;
- const wait=(el,event)=>new Promise((resolve,reject)=>{const ok=()=>{cleanup();resolve()};const bad=()=>{cleanup();reject(new Error('A selected media file could not be decoded.'))};const cleanup=()=>{el.removeEventListener(event,ok);el.removeEventListener('error',bad)};el.addEventListener(event,ok,{once:true});el.addEventListener('error',bad,{once:true});});
+ const wait=(el,event)=>new Promise((resolve,reject)=>{if(event==='loadedmetadata'&&el.readyState>=1||event==='load'&&el.complete&&el.naturalWidth){resolve();return;}const ok=()=>{cleanup();resolve()};const bad=()=>{cleanup();reject(new Error('A selected media file could not be decoded.'))};const cleanup=()=>{el.removeEventListener(event,ok);el.removeEventListener('error',bad)};el.addEventListener(event,ok,{once:true});el.addEventListener('error',bad,{once:true});if(event==='loadedmetadata'&&el.load)el.load();});
  try{
   for(let i=0;i<clips.length;i++){
    const c=clips[i];const isVideo=c.file.type.startsWith('video/');let el;
@@ -320,7 +320,7 @@ async function renderFullTimelineExport(){
    if($('textClip').style.display!=='none'&&$('textClip').textContent){ctx.save();ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const t=$('textClip').textContent;ctx.strokeText(t,canvas.width/2,canvas.height-55,canvas.width-80);ctx.fillText(t,canvas.width/2,canvas.height-55,canvas.width-80);ctx.restore();}
    if(overlayAsset&&overlayObjectUrl){if(!window.__peOverlay){window.__peOverlay=new Image();window.__peOverlay.src=overlayObjectUrl;}const ov=window.__peOverlay;if(ov.complete&&ov.naturalWidth){const ow=canvas.width*.24,oh=ow*ov.naturalHeight/ov.naturalWidth;ctx.drawImage(ov,canvas.width-ow-28,28,ow,oh);}}
   };
-  const beginClip=async(r)=>{if(r.isVideo){r.el.currentTime=r.start;await new Promise((resolve,reject)=>{const done=()=>resolve();r.el.addEventListener('seeked',done,{once:true});r.el.addEventListener('error',()=>reject(new Error('Video seek failed.')),{once:true});});r.el.playbackRate=r.rate;await r.el.play();}};
+  const beginClip=async(r)=>{if(r.isVideo){if(Math.abs((r.el.currentTime||0)-r.start)>.04){await new Promise((resolve,reject)=>{const done=()=>resolve();const bad=()=>reject(new Error('Video seek failed.'));r.el.addEventListener('seeked',done,{once:true});r.el.addEventListener('error',bad,{once:true});r.el.currentTime=r.start;});}r.el.playbackRate=r.rate;await r.el.play();}};
   recorder.start(250);if(music){try{await music.play()}catch(e){}}
   await beginClip(renderers[0]);current=renderers[0];let clipStart=performance.now();say('Exporting '+clips.length+' timeline clips… keep this page open.');
   let transitionState=null;
