@@ -28,5 +28,28 @@ $('addText').onclick=()=>{const t=prompt('Enter text for your video');if(t){$('t
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{const t=b.dataset.tool;if(t==='Text'){$('addText').click();return}if(t==='Speed'){$('speed').focus();say('Choose playback speed in clip settings.');return}if(t==='Volume'){$('volume').focus();say('Adjust clip volume.');return}if(t==='Filter'||t==='FX'){document.querySelector('.side').scrollIntoView({behavior:'smooth'});say('Choose an effect from the effects library.');return}if(t==='Music'){$('audioClip').style.display='flex';$('audioClip').textContent='＋ Music track placeholder';say('Music track lane ready. Audio import and mixing are next-stage features.');return}if(t==='Overlay'){$('overlayClip').style.display='flex';$('overlayClip').textContent='＋ Overlay placeholder';say('Overlay lane added. Import and compositing are next-stage features.');return}if(t==='Split'||t==='Trim'||t==='Delete'||t==='Reverse'||t==='Keyframe'){say(t+' tool selected. Detailed frame-accurate editing will be connected in the native editing engine.');return}});
 $('undo').onclick=()=>{const s=undoStack.pop();if(s&&video){redoStack.push({time:video.currentTime,speed:video.playbackRate,filter});video.currentTime=s.time;video.playbackRate=s.speed;filter=s.filter;applyFilter();say('Preview change undone.')}else say('Nothing to undo yet.')};
 $('redo').onclick=()=>{const s=redoStack.pop();if(s&&video){undoStack.push({time:video.currentTime,speed:video.playbackRate,filter});video.currentTime=s.time;video.playbackRate=s.speed;filter=s.filter;applyFilter();say('Preview change restored.')}else say('Nothing to redo yet.')};
-$('export').onclick=()=>{const premium=['cinema','gold','neon'].includes(filter);say(premium?'Export flow: ₹49 total for this video. Payment and actual MP4 rendering are not connected yet; no charge was taken.':'Free effect selected. MP4 export engine is not connected yet; no file was created.')};
+async function renderExport(){
+ if(!video){say('Please import a video first.');return}
+ const premium=['cinema','gold','neon'].includes(filter);
+ if(premium){say('This video uses a Premium Effect. ₹49 checkout is planned, but secure payment is not connected yet, so premium export is not available. No payment was taken.');return}
+ if(!window.MediaRecorder){say('Video export is not supported by this browser. Try a recent Chrome browser.');return}
+ const start=Math.max(0,Number($('trimStart').value)||0),end=Math.min(video.duration,Number($('trimEnd').value)||video.duration);
+ if(!(end>start)){say('Please set a valid trim range.');return}
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext('2d');const stream=canvas.captureStream(30);
+ let sourceStream=null;
+ try{sourceStream=video.captureStream?video.captureStream():null}catch(e){}
+ if(sourceStream){sourceStream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+ const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){say('Could not start export on this device.');return}
+ const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ recorder.onerror=()=>say('Export failed. Please try a shorter video.');
+ recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});const link=document.createElement('a');const u=URL.createObjectURL(blob);link.href=u;link.download='premium-edits-video.webm';link.click();setTimeout(()=>URL.revokeObjectURL(u),60000);say('Export complete. Your WebM video has been saved.')};
+ const wasMuted=video.muted,oldRate=video.playbackRate;video.pause();video.currentTime=start;video.muted=false;video.playbackRate=Number($('speed').value)||1;
+ const styleMap={none:'none',vintage:'sepia(.45) contrast(1.08)',mono:'grayscale(1) contrast(1.25)'};
+ let stopped=false;const draw=()=>{if(stopped)return;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);const vw=video.videoWidth||16,vh=video.videoHeight||9,scale=Math.min(canvas.width/vw,canvas.height/vh),w=vw*scale,h=vh*scale;ctx.save();ctx.filter=styleMap[filter]||'none';ctx.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.restore();if(video.currentTime>=end||video.ended){stopped=true;recorder.stop();video.pause();video.muted=wasMuted;video.playbackRate=oldRate;return}requestAnimationFrame(draw)};
+ recorder.start(250);try{await video.play()}catch(e){recorder.stop();say('Could not play the selected video for export.');return}say('Exporting your video… keep this page open until it finishes.');requestAnimationFrame(draw);
+}
+$('export').onclick=renderExport;
 </script></body></html>
