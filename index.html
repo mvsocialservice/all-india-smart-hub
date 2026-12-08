@@ -95,6 +95,13 @@ main{max-width:900px;padding:8px 10px 30px}
 .transition-actions button{min-width:72px;padding:10px 14px}
 .transition-actions .apply{background:#087cff;color:#fff;border:0;border-radius:9px}
 @media(max-width:480px){.transition-options{grid-template-columns:repeat(3,minmax(0,1fr))}.clip-unit{height:44px}}
+
+/* Media thumbnails in the timeline, matching the reference editing layout */
+.clip-unit{overflow:hidden;align-items:stretch;gap:0;background:#242a33}
+.clip-unit .clip-thumb{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;background:#11151b}
+.clip-unit .clip-thumb img,.clip-unit .clip-thumb video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.clip-unit .clip-name{position:absolute;left:13px;right:13px;bottom:2px;z-index:1;height:17px;padding:1px 5px;background:#090d14b8;border-radius:3px;font-size:9px;text-shadow:0 1px 2px #000}
+.clip-unit.active .clip-name{color:#fff}
 </style></head><body>
 <header><div class="brand">Premium <span>Edit's</span></div><div class="top-actions"><button class="btn" id="backHome" style="display:none">‹ Projects</button><button class="btn primary" id="newProjectBtn">＋ New Project</button><input id="media" type="file" accept="video/*,image/*" multiple hidden><button class="btn gold" id="export">Export</button></div></header>
 <main>
@@ -169,15 +176,23 @@ $('media').onchange=()=>{const files=[...$('media').files];if(!files.length)retu
 function drawClipList(){
  const host=$('videoTrack');host.innerHTML='<div class="clip-list" id="clipList"></div>';const list=$('clipList');
  clips.forEach((clip,i)=>{
-  const unit=document.createElement('div');unit.className='clip-unit'+(i===active?' active':'');unit.style.width=Math.max(112,Math.min(340,((clip.end??3)-(clip.start||0))*65+28))+'px';
+  const unit=document.createElement('div');unit.className='clip-unit'+(i===active?' active':'');unit.style.width=Math.max(132,Math.min(360,((clip.end??3)-(clip.start||0))*65+28))+'px';
   const left=document.createElement('div');left.className='trim-handle';left.title='Drag to trim start';
+  const thumb=document.createElement('div');thumb.className='clip-thumb';thumb.setAttribute('aria-label',clip.file.name);
+  if(clip.file.type.startsWith('image/')){
+   const img=document.createElement('img');img.src=clip.url;img.alt=clip.file.name;thumb.appendChild(img);
+  }else{
+   const poster=document.createElement('video');poster.src=clip.url;poster.muted=true;poster.playsInline=true;poster.preload='metadata';poster.setAttribute('aria-label',clip.file.name);
+   poster.addEventListener('loadeddata',()=>{try{poster.currentTime=Math.min(Math.max(.05,clip.start||0),Math.max(.05,(poster.duration||1)-.05));}catch(e){}},{once:true});
+   thumb.appendChild(poster);
+  }
   const name=document.createElement('button');name.className='clip-name';name.textContent=clip.file.name;name.title=clip.file.name;name.onclick=()=>{active=i;loadActive()};
   const right=document.createElement('div');right.className='trim-handle';right.title='Drag to trim end';
-  unit.append(left,name,right);list.appendChild(unit);
-  const beginResize=(edge,e)=>{e.preventDefault();e.stopPropagation();active=i;const x=e.clientX;const originalStart=clip.start||0;const originalEnd=clip.end??(video&&i===active?video.duration:3);const duration=Math.max(.1,originalEnd-originalStart);const pxPerSec=65;
+  unit.append(left,thumb,name,right);list.appendChild(unit);
+  const beginResize=(edge,e)=>{e.preventDefault();e.stopPropagation();active=i;const x=e.clientX;const originalStart=clip.start||0;const originalEnd=clip.end??(video&&i===active?video.duration:3);const pxPerSec=65;
    const move=ev=>{const delta=(ev.clientX-x)/pxPerSec;if(edge==='start'){clip.start=Math.max(0,Math.min(originalEnd-.1,originalStart+delta));}else{const max=clip.file.type.startsWith('video/')&&video&&i===active?video.duration:30;clip.end=Math.max(originalStart+.1,Math.min(max,originalEnd+delta));}
-    unit.style.width=Math.max(112,Math.min(340,((clip.end??3)-(clip.start||0))*pxPerSec+28))+'px';
-    name.textContent=clip.file.name+'  '+((clip.end??3)-(clip.start||0)).toFixed(1)+'s';
+    unit.style.width=Math.max(132,Math.min(360,((clip.end??3)-(clip.start||0))*pxPerSec+28))+'px';
+    name.textContent=clip.file.name+' · '+((clip.end??3)-(clip.start||0)).toFixed(1)+'s';
     if(i===active){$('trimStart').value=(clip.start||0).toFixed(2);$('trimEnd').value=(clip.end??3).toFixed(2);}
    };
    const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(i===active&&video){video.currentTime=Math.max(clip.start,Math.min(video.currentTime,clip.end??video.duration));}say('Clip duration updated to '+((clip.end??3)-(clip.start||0)).toFixed(2)+' seconds.');};
