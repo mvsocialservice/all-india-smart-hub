@@ -300,7 +300,7 @@ footer{background:#050d1b;color:#9ebbd0!important;border-color:#245a78!important
 @media(prefers-reduced-motion:reduce){.hub-demo-button,.hub-quick-actions button,.hub-demo-button:before,.hub-quick-actions button:before{animation:none!important}}
 </style></head><body>
 <div class="space-scene" aria-hidden="true"><div class="moon"></div></div>
-<header class="hub-header"><div class="brand-lockup"><div class="crown-mark">♛</div><div><div class="logo">M.V. <span>SMART HUB</span></div><div class="brand-tag">Create • Grow • Earn</div></div></div><nav class="top-nav"><a href="#home" onclick="showPage('home')">⌂ Home</a><a href="#demo" onclick="event.preventDefault();openDemo()">▶ Live Demo</a><button id="ownerLiveOffMenu" class="owner-orders-shortcut hidden" onclick="ownerStopLiveFromMenu()">⏹ Owner Live બંધ</button><button id="ownerWebsitesShortcut" class="owner-orders-shortcut hidden" onclick="openOwnerWebsitesList()">📂 મારી Websites</button><a href="#importantNotice" onclick="showPage('importantNotice')">♟ Important Notices</a><button id="ownerLoginShortcut" class="owner-orders-shortcut" onclick="showPage('owner')">♛ Owner Login</button><button id="ownerApproveRejectShortcut" class="owner-orders-shortcut hidden" onclick="if(!adminSession?.access_token){showPage(\'owner\');return}showPage(\'owner\');setTimeout(()=>document.getElementById(\'adminOrders\')?.scrollIntoView({behavior:\'smooth\',block:\'start\'}),120)">✓ Approve / Reject</button><button id="ownerOrdersShortcut" class="owner-orders-shortcut hidden" onclick="showPage('owner');setTimeout(()=>document.getElementById('adminOrders')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">♛ Owner Orders <b id="ownerPendingCount">0</b></button><a class="whatsapp-help" href="https://wa.me/919924633526?text=Namaste%2C%20M.V.%20Smart%20Work%20website%20ma%20mane%20madad%20joie%20chhe." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support">☏ WhatsApp Help</a><label class="mv-language-switch" for="mvLanguageSelect">🌐 <span>Language</span><select id="mvLanguageSelect" aria-label="Select language" onchange="setLanguage(this.value)"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></label></nav></header>
+<header class="hub-header"><div class="brand-lockup"><div class="crown-mark">♛</div><div><div class="logo">M.V. <span>SMART HUB</span></div><div class="brand-tag">Create • Grow • Earn</div></div></div><nav class="top-nav"><a href="#home" onclick="showPage('home')">⌂ Home</a><a href="#demo" onclick="event.preventDefault();openDemo()">▶ Live Demo</a><button id="ownerLiveOffMenu" class="owner-orders-shortcut hidden" onclick="ownerStopLiveFromMenu()">⏹ Owner Live બંધ</button><button id="ownerWebsitesShortcut" class="owner-orders-shortcut hidden" onclick="openOwnerWebsitesList()">📂 મારી Websites</button><a href="#importantNotice" onclick="showPage('importantNotice')">♟ Important Notices</a><button id="ownerLoginShortcut" class="owner-orders-shortcut" onclick="showPage('owner')">♛ Owner Login</button><button id="ownerApproveRejectShortcut" class="owner-orders-shortcut hidden" onclick="openApproveRejectRequests()">✓ Approve / Reject</button><button id="ownerOrdersShortcut" class="owner-orders-shortcut hidden" onclick="showPage('owner');setTimeout(()=>document.getElementById('adminOrders')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">♛ Owner Orders <b id="ownerPendingCount">0</b></button><a class="whatsapp-help" href="https://wa.me/919924633526?text=Namaste%2C%20M.V.%20Smart%20Work%20website%20ma%20mane%20madad%20joie%20chhe." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support">☏ WhatsApp Help</a><label class="mv-language-switch" for="mvLanguageSelect">🌐 <span>Language</span><select id="mvLanguageSelect" aria-label="Select language" onchange="setLanguage(this.value)"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></label></nav></header>
 <div id="dashboardNav" class="dashboard-nav wizard-hidden" aria-label="Dashboard navigation">
 <button class="btn secondary" onclick="showPage('home')">⌂ Home Page</button>
 <button class="btn secondary" onclick="showPage('order')">New Order</button>
@@ -561,16 +561,28 @@ async function adminLogout(){
  showPage("owner");
  msg("adminMsg","તમે Logout થઈ ગયા છો. ફરી પ્રવેશવા Owner Login કરો.");
 }
+async function openApproveRejectRequests(){
+ if(!adminSession?.access_token){showPage("owner");msg("adminMsg","Approve / Reject માટે Owner Login જરૂરી છે.","error");return}
+ showPage("owner");
+ const button=$("ownerApproveRejectShortcut");
+ if(button){button.disabled=true;button.textContent="Requests લોડ થઈ રહી છે..."}
+ try{await loadAdmin();$("adminOrders")?.scrollIntoView({behavior:"smooth",block:"start"})}
+ finally{if(button){button.disabled=false;button.textContent="✓ Approve / Reject"}}
+}
 async function loadAdmin(){
  try{
   const token=adminSession?.access_token;
   if(!token)throw Error("Owner login required");
   const a=await api({action:"admin_list_orders"},token);
-  const pendingCount=(a.orders||[]).filter(o=>o.status==="pending").length;
+  const allOrders=a.orders||[];
+  const pendingCount=allOrders.filter(o=>o.status==="pending").length;
   $("ownerPendingCount").textContent=String(pendingCount);
   $("ownerOrdersShortcut").classList.remove("hidden");
+  const ordersHeading=document.createElement("h3");
+  ordersHeading.textContent="બધી Customer Requests — કુલ "+allOrders.length+" • બાકી "+pendingCount;
   $("adminOrders").innerHTML="";
-  for(const o of a.orders||[]){
+  $("adminOrders").append(ordersHeading);
+  for(const o of allOrders){
    const d=document.createElement("div");d.className="order";
    const title=document.createElement("b");
    title.textContent=String(o.plan||"")+" • "+String(o.selected_design||"Design not set")+" • ₹"+String(o.amount||"");
@@ -624,10 +636,22 @@ async function loadAdmin(){
   }
   const s=await api({action:"admin_list_service_payments"},token);
   $("serviceOrders").innerHTML="";
-  for(const o of s.requests||[]){
+  const serviceRequests=s.requests||[];
+  const pendingServices=serviceRequests.filter(o=>o.status==="pending").length;
+  const serviceHeading=$("serviceOrders").previousElementSibling;
+  if(serviceHeading)serviceHeading.textContent="Service Payment Requests — કુલ "+serviceRequests.length+" • બાકી "+pendingServices;
+  for(const o of serviceRequests){
    const d=document.createElement("div");d.className="order";
-   d.innerHTML='<b>'+String(o.service_type||"")+' • ₹'+String(o.amount||"")+'</b><p>Order '+String(o.order_id||"")+' • '+String(o.status||"")+' • '+String(o.utr||"")+'</p>'+(o.screenshot_url?'<a target="_blank" rel="noopener" href="'+o.screenshot_url+'">View proof</a>':"")+'<div class="actions"><button class="btn" data-a="approve">Approve</button><button class="btn secondary" data-a="reject">Reject</button></div>';
-   d.querySelectorAll("button").forEach(btn=>btn.onclick=()=>decideService(o.id,btn.dataset.a));
+   const title=document.createElement("b");title.textContent=String(o.service_type||"")+" • ₹"+String(o.amount||"");
+   const details=document.createElement("p");details.textContent="Order "+String(o.order_id||"")+" • Status: "+String(o.status||"")+" • UTR: "+String(o.utr||"");
+   d.append(title,details);
+   if(o.screenshot_url){const proof=document.createElement("a");proof.href=o.screenshot_url;proof.target="_blank";proof.rel="noopener";proof.textContent="View proof";d.append(proof)}
+   if(o.status==="pending"){
+    const actions=document.createElement("div");actions.className="actions";
+    const approve=document.createElement("button");approve.className="btn";approve.textContent="Approve";approve.onclick=()=>decideService(o.id,"approve");
+    const reject=document.createElement("button");reject.className="btn secondary";reject.textContent="Reject";reject.onclick=()=>decideService(o.id,"reject");
+    actions.append(approve,reject);d.append(actions);
+   }
    $("serviceOrders").append(d);
   }
   await Promise.all([loadOwnerWebsites(),loadCustomerWebsites()]);
