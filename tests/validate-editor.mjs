@@ -2,18 +2,18 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, 'index.html must contain its editor script');
 const js = match[1];
 assert.doesNotThrow(() => new Function(js), 'editor JavaScript must parse');
 
 const markup = html.slice(0, html.indexOf('<script>'));
-const ids = [...markup.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], 'static HTML IDs must be unique');
 
 const idSet = new Set(ids);
-const refs = [...js.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m => m[1]);
+const refs = [...js.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
 const missing = [...new Set(refs.filter(id => !idSet.has(id) && !['specialToolControl','clipList'].includes(id)))];
 assert.deepEqual(missing, [], 'all direct DOM references must exist in the page');
 
