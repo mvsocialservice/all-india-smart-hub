@@ -15,9 +15,10 @@ const cors = {
 };
 
 const plans: Record<string, { amount: number; days: number }> = {
-  Premium: { amount: 199, days: 2 },
-  Ultimate: { amount: 299, days: 5 },
-  "Ad-Free": { amount: 500, days: 5 }
+  Basic: { amount: 199, days: 2 },
+  Premium: { amount: 299, days: 5 },
+  Ultra: { amount: 399, days: 7 },
+  "Ultra Pro": { amount: 500, days: 10 }
 };
 
 function reply(data: unknown, status = 200) {
@@ -206,10 +207,10 @@ async function saveSite(
 }
 
 async function createOrder(body: any) {
-  const plan = plans[body.plan];
+  const plan = body.plan === "Premium" ? plans.Premium : null;
   const selectedDesign = String(body.selected_design || "");
-  if (!plan || !/^(basic-[1-5]|premium-[1-5])$/.test(selectedDesign)) throw new Error("Choose a valid plan and design.");
-  const designFee = selectedDesign.startsWith("premium-") ? 20 : 0;
+  if (!plan || selectedDesign !== "premium-1") throw new Error("Choose the ₹299 Prime & Unique plan.");
+  const designFee = selectedDesign === "premium-2" ? 20 : 0;
   const totalAmount = plan.amount + designFee;
   if (body.amount && Number(body.amount) !== totalAmount) throw new Error("Plan and design total does not match.");
 
@@ -317,20 +318,34 @@ async function createOrder(body: any) {
 }
 
 async function listOrders() {
-  const pageSize = 500;
-  const data: any[] = [];
-  for (let from = 0; ; from += pageSize) {
-    const { data: page, error } = await db
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .range(from, from + pageSize - 1);
-    if (error) throw new Error("Could not load orders.");
-    data.push(...(page || []));
-    if (!page || page.length < pageSize) break;
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .or("dashboard_hidden.is.null,dashboard_hidden.eq.false")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) throw new Error("Could not load orders.");
+
+  const orderIds = (data || []).map((order:any) => order.id);
+  let sites:any[] = [];
+  if (orderIds.length) {
+    const { data: siteRows, error: siteError } = await db
+      .from("public_sites")
+      .select("slug,order_id,business_name,published,category,created_at")
+      .in("order_id", orderIds);
+    if (siteError) throw new Error("Could not load customer websites.");
+    sites = siteRows || [];
   }
 
-  const orders = await Promise.all(data.map(async (order) => {
+  const sitesByOrder = new Map<string, any[]>();
+  for (const site of sites) {
+    const key = String(site.order_id);
+    if (!sitesByOrder.has(key)) sitesByOrder.set(key, []);
+    sitesByOrder.get(key)!.push(site);
+  }
+
+  const orders = await Promise.all((data || []).map(async (order:any) => {
     let screenshot_url = null;
     if (order.screenshot_path) {
       const { data: signed } = await db.storage
@@ -338,8 +353,9 @@ async function listOrders() {
         .createSignedUrl(order.screenshot_path, 300);
       screenshot_url = signed?.signedUrl || null;
     }
-    return { ...order, screenshot_url };
+    return { ...order, screenshot_url, sites: sitesByOrder.get(String(order.id)) || [] };
   }));
+
   return { orders };
 }
 
@@ -377,8 +393,8 @@ async function decideOrder(body: any) {
 
   const plan = plans[order.plan];
   const selectedDesign = String(order.selected_design || "");
-  const designFee = selectedDesign.startsWith("premium-") ? 20 : 0;
-  if (!plan || !/^(basic-[1-5]|premium-[1-5])$/.test(selectedDesign) || Number(order.amount) !== plan.amount + designFee) {
+  const designFee = selectedDesign === "premium-2" ? 20 : 0;
+  if (!plan || !/^(basic-1|premium-[1-2])$/.test(selectedDesign) || Number(order.amount) !== plan.amount + designFee) {
     throw new Error("Order plan, design, or amount is invalid.");
   }
 
@@ -450,16 +466,10 @@ async function createServicePayment(body: any) {
   return {success:true,request_id:request.id,status:"pending"};
 }
 async function listServicePayments(){
-  const pageSize=500;
-  const data:any[]=[];
-  for(let from=0;;from+=pageSize){
-    const {data:page,error}=await db.from("service_payments").select("*").order("created_at",{ascending:false}).range(from,from+pageSize-1);
-    if(error) throw new Error("Could not load service payments.");
-    data.push(...(page||[]));
-    if(!page||page.length<pageSize) break;
-  }
-  const requests=await Promise.all(data.map(async(r:any)=>{
-    const {data:signed}=r.screenshot_path?await db.storage.from("payment-proofs").createSignedUrl(r.screenshot_path,300):{data:null};
+  const {data,error}=await db.from("service_payments").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error) throw new Error("Could not load service payments.");
+  const requests=await Promise.all((data||[]).map(async(r:any)=>{
+    const {data:signed}=await db.storage.from("payment-proofs").createSignedUrl(r.screenshot_path,300);
     return {...r,screenshot_url:signed?.signedUrl||null};
   }));
   return {requests};
@@ -486,6 +496,119 @@ async function decideServicePayment(body:any){
   const {error:updateError}=await db.from("service_payments").update({status:"approved",reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
   if(updateError) throw new Error("Could not record approval.");
   return {success:true,status:"approved"};
+}
+
+
+async function publishCustomerSite(body: any, req: Request) {
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  if (!uuid(token)) throw new Error("Approved order access required.");
+  const { data: order, error: orderError } = await db.from("orders")
+    .select("id,access_expires_at,status")
+    .eq("access_token", token).eq("status", "approved").maybeSingle();
+  if (orderError || !order) throw new Error("Approved order required.");
+  if (!order.access_expires_at || new Date(order.access_expires_at).getTime() < Date.now()) {
+    throw new Error("Your plan has expired.");
+  }
+  const slug = String(body.site_slug || "").trim();
+  if (!slug) throw new Error("Website not found.");
+  const { data: site, error: siteError } = await db.from("public_sites")
+    .select("slug,order_id").eq("slug", slug).eq("order_id", order.id).maybeSingle();
+  if (siteError || !site) throw new Error("Website not found for this approved order.");
+  const { error: updateError } = await db.from("public_sites")
+    .update({ published: true, expires_at: null, updated_at: new Date().toISOString() })
+    .eq("slug", slug).eq("order_id", order.id);
+  if (updateError) throw new Error("Website could not be published. Please try again.");
+  return { success: true, published: true, slug,
+    public_url: `${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(slug)}` };
+}
+
+async function unpublishCustomerSite(body: any, req: Request) {
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  if (!uuid(token)) throw new Error("Approved order access required.");
+  const { data: order, error: orderError } = await db.from("orders")
+    .select("id,access_expires_at,status")
+    .eq("access_token", token).eq("status", "approved").maybeSingle();
+  if (orderError || !order) throw new Error("Approved order required.");
+  if (!order.access_expires_at || new Date(order.access_expires_at).getTime() < Date.now()) {
+    throw new Error("Your plan has expired.");
+  }
+  const slug = String(body.site_slug || "").trim();
+  if (!slug) throw new Error("Website not found.");
+  const { data: site, error: siteError } = await db.from("public_sites")
+    .select("slug,order_id").eq("slug", slug).eq("order_id", order.id).maybeSingle();
+  if (siteError || !site) throw new Error("Website not found for this approved order.");
+  const { error: updateError } = await db.from("public_sites")
+    .update({ published: false, expires_at: null, updated_at: new Date().toISOString() })
+    .eq("slug", slug).eq("order_id", order.id);
+  if (updateError) throw new Error("Website could not be unpublished. Please try again.");
+  return { success: true, published: false, slug };
+}
+
+async function adminListCustomerSites(){
+ const {data:sites,error}=await db.from("public_sites").select("slug,order_id,business_name,category,published,created_at,updated_at").not("order_id","is",null).order("created_at",{ascending:false}).limit(500);
+ if(error)throw new Error("Customer Websites ની યાદી લાવી શકાયી નથી.");
+ const ids=[...new Set((sites||[]).map((s:any)=>s.order_id).filter((id:any)=>id!==null))];
+ let orders:any[]=[];
+ if(ids.length){
+  const {data,error:orderError}=await db.from("orders").select("id,customer_name,mobile,status,plan").in("id",ids);
+  if(orderError)throw new Error("Customer order details લાવી શકાયા નથી.");
+  orders=data||[];
+ }
+ const byId=new Map(orders.map((o:any)=>[String(o.id),o]));
+ return {sites:(sites||[]).map((site:any)=>{const order:any=byId.get(String(site.order_id))||{};return {...site,customer_name:order.customer_name||"",mobile:order.mobile||"",order_status:order.status||"",plan:order.plan||"",public_url:site.published?`${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(site.slug)}`:null}})};
+}
+
+async function adminSetSiteLive(body:any){
+ const slug=String(body.site_slug||"").trim();
+ if(!slug||typeof body.published!=="boolean")throw new Error("Website અને Live સ્થિતિ પસંદ કરો.");
+ const {data:site,error}=await db.from("public_sites").select("slug,order_id").eq("slug",slug).not("order_id","is",null).maybeSingle();
+ if(error||!site)throw new Error("આ Customer Website મળી નથી.");
+ if(body.published===true){
+  const {data:order,error:orderError}=await db.from("orders").select("status,access_expires_at").eq("id",site.order_id).maybeSingle();
+  if(orderError||!order||order.status!=="approved")throw new Error("મંજૂર થયેલો Customer Order જરૂરી છે.");
+  if(!order.access_expires_at||new Date(order.access_expires_at).getTime()<Date.now())throw new Error("Customer Planની અવધિ પૂરી થઈ ગઈ છે.");
+ }
+ const {error:updateError}=await db.from("public_sites").update({published:body.published,expires_at:null,updated_at:new Date().toISOString()}).eq("slug",slug).not("order_id","is",null);
+ if(updateError)throw new Error("Customer Website Live સ્થિતિ બદલી શકાઈ નથી.");
+ return {success:true,published:body.published,slug};
+}
+
+async function adminHideOrder(body:any){
+ const id=Number(body.order_id);
+ if(!Number.isInteger(id)||id<=0)throw new Error("યોગ્ય Order ID આપો.");
+ const {data:order,error}=await db.from("orders").select("id,status").eq("id",id).maybeSingle();
+ if(error||!order)throw new Error("Order મળ્યો નથી.");
+ if(order.status==="pending")throw new Error("Pending Order Dashboardમાંથી દૂર કરી શકાતો નથી.");
+ const {error:updateError}=await db.from("orders").update({dashboard_hidden:true}).eq("id",id);
+ if(updateError)throw new Error("Order Dashboardમાંથી દૂર થઈ શક્યો નથી.");
+ return {success:true,hidden:true,order_id:id};
+}
+
+async function adminUnpublishCustomerSite(body:any){
+ const slug=String(body.site_slug||"").trim();
+ if(!slug)throw new Error("Customer Website પસંદ કરો.");
+ const {data:site,error}=await db.from("public_sites").select("slug,order_id,published").eq("slug",slug).not("order_id","is",null).maybeSingle();
+ if(error||!site)throw new Error("આ Customer Website મળી નથી.");
+ const {error:updateError}=await db.from("public_sites").update({published:false,expires_at:null,updated_at:new Date().toISOString()}).eq("slug",slug).not("order_id","is",null);
+ if(updateError)throw new Error("Customer Website Live બંધ થઈ નથી.");
+ return {success:true,published:false,slug};
+}
+
+async function ownerListSites(){
+ const {data,error}=await db.from("public_sites").select("slug,business_name,category,published,created_at,updated_at").is("order_id",null).order("created_at",{ascending:false}).limit(200);
+ if(error)throw new Error("Owner Websites ની યાદી લાવી શકાયી નથી.");
+ return {sites:(data||[]).map((site:any)=>({...site,public_url:site.published?`${URL}/functions/v1/hyper-endpoint?site=${encodeURIComponent(site.slug)}`:null}))};
+}
+
+async function ownerUnpublishSite(body:any,req:Request){
+ await getAdmin(req);
+ const slug=String(body.site_slug||"").trim();
+ if(!slug)throw new Error("Owner Live Website પસંદ કરો.");
+ const {data:site,error}=await db.from("public_sites").select("slug,order_id,published").eq("slug",slug).is("order_id",null).maybeSingle();
+ if(error||!site)throw new Error("આ Owner Website મળી નથી.");
+ const {error:updateError}=await db.from("public_sites").update({published:false,expires_at:null,updated_at:new Date().toISOString()}).eq("slug",slug).is("order_id",null);
+ if(updateError)throw new Error("Owner Website Live બંધ થઈ નથી.");
+ return {success:true,published:false,slug};
 }
 
 async function customerRevise(body:any){
@@ -538,7 +661,7 @@ async function customerGenerate(body: any) {
 
   if (order.build_used) throw new Error("Website building already used for this order.");
   const templateId = String(body.template_id || "");
-  if (!/^(basic-[1-5]|premium-[1-5])$/.test(templateId)) throw new Error("Choose a valid design template.");
+  if (!/^(basic-1|premium-[1-2])$/.test(templateId)) throw new Error("Choose a valid design template.");
   if (order.selected_design && templateId !== order.selected_design) throw new Error("Use the design selected with your order.");
   if (templateId.startsWith("premium-") && !order.premium_design_approved) throw new Error("Premium design payment is not approved.");
 
@@ -564,7 +687,7 @@ async function customerGenerate(body: any) {
     Object.fromEntries(["mobile","email","whatsapp","address","instagram","other"].map((key) => [key, String(body.contact_details?.[key] || "").trim().slice(0, 240)])),
     { name: String(body.custom_details?.name || "").trim().slice(0, 100), text: String(body.custom_details?.text || "").trim().slice(0, 1500) }
   );
-  const html = order.plan === "Ad-Free" ? stripCreatorCredit(generated) : addCreatorCredit(generated);
+  const html = order.plan === "Ultra Pro" ? stripCreatorCredit(generated) : addCreatorCredit(generated);
 
   const business = String(body.business_name || order.business_name || "My Website");
   const category = String(body.category || order.category || "Business");
@@ -721,6 +844,14 @@ Deno.serve(async (req: Request) => {
       await getAdmin(req);
       return reply(await decideOrder(body));
     }
+    if (action === "publish_site") return reply(await publishCustomerSite(body, req));
+    if (action === "unpublish_customer_site") return reply(await unpublishCustomerSite(body, req));
+    if (action === "owner_unpublish_site") return reply(await ownerUnpublishSite(body, req));
+    if (action === "admin_unpublish_customer_site") { await getAdmin(req); return reply(await adminUnpublishCustomerSite(body)); }
+    if (action === "admin_set_site_live") { await getAdmin(req); return reply(await adminSetSiteLive(body)); }
+    if (action === "admin_hide_order") { await getAdmin(req); return reply(await adminHideOrder(body)); }
+    if (action === "owner_list_sites") { await getAdmin(req); return reply(await ownerListSites()); }
+    if (action === "admin_list_customer_sites") { await getAdmin(req); return reply(await adminListCustomerSites()); }
     if (action === "check_service_status") return reply(await checkServiceStatus(body));
     if (action === "revise_website") return reply(await customerRevise({...body,access_token:(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"")}));
     if (action === "create_service_payment") return reply(await createServicePayment(body));
